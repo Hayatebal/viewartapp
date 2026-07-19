@@ -1,0 +1,28 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "viewartapp",
+          "appId": "1:813945158072:android:619c5612719c376c4a374d",
+          "fileOutput": "android/app/google-services.json"
+        }
+      }
+    },
+    "dart": {
+      "lib/firebase_options.dart": {
+        "projectId": "viewartapp",
+        "configurations": {
+          "android": "1:813945158072:android:619c5612719c376c4a374d",
+          "ios": "1:813945158072:ios:6b18a31cb519e4854a374d",
+          "web": "1:813945158072:web:c14bfc7e524c3c694a374d",
+          "windows": "1:813945158072:web:b1a1fe51d97c9b9e4a374d"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

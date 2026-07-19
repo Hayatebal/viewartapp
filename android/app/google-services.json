@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "813945158072",
+    "firebase_url": "https://viewartapp-default-rtdb.firebaseio.com",
+    "project_id": "viewartapp",
+    "storage_bucket": "viewartapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:813945158072:android:619c5612719c376c4a374d",
+        "android_client_info": {
+          "package_name": "com.example.viewartapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzVYs2QI4zZOsOhzjvJBnsKoxtIhOi5_g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

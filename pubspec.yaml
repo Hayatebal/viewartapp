@@ -1,0 +1,68 @@
+name: viewartapp
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^4.12.1
+  firebase_auth: ^6.5.6
+  cloud_firestore: ^6.7.1
+  firebase_storage: ^13.4.5
+
+  # Authentication
+  google_sign_in: ^7.2.0
+
+  # Cloudinary & Images
+  image_picker: ^1.2.3
+  cloudinary_public: ^0.23.1
+  cached_network_image: ^3.4.1
+  http: ^1.6.0
+
+  # State Management
+  provider: ^6.1.5+1
+
+  # Local Storage
+  shared_preferences: ^2.2.3
+
+  # PDF
+  pdf: ^3.11.0
+  printing: ^5.11.0
+
+  # Utilities
+  intl: ^0.20.3
+  uuid: ^4.5.3
+  shimmer: ^3.0.0
+  fl_chart: ^1.2.0
+  url_launcher: ^6.1.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  min_sdk_android: 23
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/logo.png"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/logo.png
