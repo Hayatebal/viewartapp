@@ -85,20 +85,6 @@ class AdminDashboard extends StatelessWidget {
                               route: '/admin/users',
                             ),
                             _StatCard(
-                              'Total Artists',
-                              '${d['totalArtists'] ?? 0}',
-                              Icons.brush_outlined,
-                              AppColors.khakiDark,
-                              route: '/admin/users',
-                            ),
-                            _StatCard(
-                              'Enthusiasts',
-                              '${d['totalEnthusiasts'] ?? 0}',
-                              Icons.art_track_outlined,
-                              AppColors.info,
-                              route: '/admin/users',
-                            ),
-                            _StatCard(
                               'Total Artworks',
                               '${d['totalArtworks'] ?? 0}',
                               Icons.palette_outlined,
@@ -117,20 +103,6 @@ class AdminDashboard extends StatelessWidget {
                               '${d['totalOrders'] ?? 0}',
                               Icons.shopping_bag_outlined,
                               AppColors.khakiDark,
-                              route: '/admin/orders',
-                            ),
-                            _StatCard(
-                              'Completed',
-                              '${d['completedOrders'] ?? 0}',
-                              Icons.check_circle_outline,
-                              AppColors.success,
-                              route: '/admin/orders',
-                            ),
-                            _StatCard(
-                              'Pending',
-                              '${d['pendingOrders'] ?? 0}',
-                              Icons.pending_outlined,
-                              AppColors.warning,
                               route: '/admin/orders',
                             ),
                             _StatCard(
@@ -207,13 +179,9 @@ class AdminDashboard extends StatelessWidget {
               headers: ['Metric', 'Value'],
               data: [
                 ['Total Users', '${data['totalUsers'] ?? 0}'],
-                ['Total Artists', '${data['totalArtists'] ?? 0}'],
-                ['Art Enthusiasts', '${data['totalEnthusiasts'] ?? 0}'],
                 ['Total Artworks', '${data['totalArtworks'] ?? 0}'],
                 ['Art Materials', '${data['totalMaterials'] ?? 0}'],
                 ['Total Orders', '${data['totalOrders'] ?? 0}'],
-                ['Completed Orders', '${data['completedOrders'] ?? 0}'],
-                ['Pending Orders', '${data['pendingOrders'] ?? 0}'],
                 [
                   'App Revenue',
                   'PHP ${((data['appRevenue'] ?? data['totalSales'] ?? 0.0) as double).toStringAsFixed(2)}',
