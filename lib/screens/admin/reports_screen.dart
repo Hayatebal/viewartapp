@@ -20,10 +20,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   DateTime get _from {
     final now = DateTime.now();
     return switch (_period) {
-      _Period.daily   => now.subtract(const Duration(hours: 24)),
-      _Period.weekly  => now.subtract(const Duration(days: 7)),
+      _Period.daily => now.subtract(const Duration(hours: 24)),
+      _Period.weekly => now.subtract(const Duration(days: 7)),
       _Period.monthly => DateTime(now.year, now.month - 1, now.day),
-      _Period.yearly  => DateTime(now.year - 1, now.month, now.day),
+      _Period.yearly => DateTime(now.year - 1, now.month, now.day),
     };
   }
 
@@ -36,8 +36,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final d = await FirestoreService.instance.getReportsData(from: _from, to: DateTime.now());
-      if (mounted) setState(() { _data = d; _loading = false; });
+      final d = await FirestoreService.instance.getReportsData(
+        from: _from,
+        to: DateTime.now(),
+      );
+      if (mounted)
+        setState(() {
+          _data = d;
+          _loading = false;
+        });
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -47,43 +54,73 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const BackToLandingLeading(),
         title: const Text('Reports & Analytics'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh_outlined, color: Colors.white), onPressed: _load),
+          IconButton(
+            icon: const Icon(Icons.refresh_outlined, color: Colors.white),
+            onPressed: _load,
+          ),
         ],
       ),
-      drawer: const AdminDrawer(currentRoute: '/admin/reports'),
-      body: Column(children: [
-        // Period selector
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(children: _Period.values.map((p) {
-            final label = p.name[0].toUpperCase() + p.name.substring(1);
-            final active = p == _period;
-            return Expanded(child: GestureDetector(
-              onTap: () { setState(() => _period = p); _load(); },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.symmetric(vertical: 9),
-                decoration: BoxDecoration(
-                  color: active ? AppColors.purple : AppColors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: active ? AppColors.purple : AppColors.border),
-                ),
-                child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: active ? Colors.white : AppColors.textSecondary, fontWeight: active ? FontWeight.bold : FontWeight.normal)),
-              ),
-            ));
-          }).toList(),
+      body: Column(
+        children: [
+          // Period selector
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: _Period.values.map((p) {
+                final label = p.name[0].toUpperCase() + p.name.substring(1);
+                final active = p == _period;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() => _period = p);
+                      _load();
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.purple : AppColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: active ? AppColors.purple : AppColors.border,
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: active
+                              ? Colors.white
+                              : AppColors.textSecondary,
+                          fontWeight: active
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-        ),
-        Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _data == null
-                  ? const Center(child: Text('No data available', style: TextStyle(color: AppColors.textSecondary)))
-                  : _ReportsBody(data: _data!),
-        ),
-      ]),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _data == null
+                ? const Center(
+                    child: Text(
+                      'No data available',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                  )
+                : _ReportsBody(data: _data!),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -105,131 +142,292 @@ class _ReportsBody extends StatelessWidget {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Summary cards
-        Row(children: [
-          _SCard('Total Orders', '$total', Icons.shopping_bag_outlined, AppColors.purple),
-          const SizedBox(width: 10),
-          _SCard('Revenue', '₱${revenue.toStringAsFixed(0)}', Icons.payments_outlined, AppColors.success),
-        ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          _SCard('Completed', '$completed', Icons.check_circle_outline, AppColors.info),
-          const SizedBox(width: 10),
-          _SCard('Pending', '$pending', Icons.pending_outlined, AppColors.warning),
-        ]),
-        const SizedBox(height: 24),
-
-        // Orders pie chart
-        if (total > 0) ...[
-          _SectionCard(
-            title: 'Sales vs Orders',
-            child: SizedBox(
-              height: 220,
-              child: Row(children: [
-                Expanded(
-                  child: PieChart(PieChartData(
-                    sectionsSpace: 4,
-                    centerSpaceRadius: 44,
-                    sections: [
-                      if (completed > 0) PieChartSectionData(value: completed.toDouble(), color: AppColors.success, title: '$completed', radius: 64, titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold)),
-                      if (pending > 0) PieChartSectionData(value: pending.toDouble(), color: AppColors.warning, title: '$pending', radius: 64, titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold)),
-                      if (total - completed - pending > 0) PieChartSectionData(value: (total - completed - pending).toDouble(), color: AppColors.info, title: '${total - completed - pending}', radius: 64, titleStyle: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold)),
-                    ],
-                  )),
-                ),
-                const SizedBox(width: 16),
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  _Leg(AppColors.success, 'Completed'),
-                  _Leg(AppColors.warning, 'Pending'),
-                  _Leg(AppColors.info, 'Other'),
-                ]),
-              ]),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Summary cards
+          Row(
+            children: [
+              _SCard(
+                'Total Orders',
+                '$total',
+                Icons.shopping_bag_outlined,
+                AppColors.purple,
+              ),
+              const SizedBox(width: 10),
+              _SCard(
+                'Revenue',
+                '₱${revenue.toStringAsFixed(0)}',
+                Icons.payments_outlined,
+                AppColors.success,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _SCard(
+                'Completed',
+                '$completed',
+                Icons.check_circle_outline,
+                AppColors.info,
+              ),
+              const SizedBox(width: 10),
+              _SCard(
+                'Pending',
+                '$pending',
+                Icons.pending_outlined,
+                AppColors.warning,
+              ),
+            ],
           ),
           const SizedBox(height: 24),
-        ],
 
-        // Top Selling Artworks
-        if (topArtworks.isNotEmpty) ...[
-          _SectionCard(
-            title: 'Top Selling Artworks',
-            child: SizedBox(
-              height: 220,
-              child: BarChart(BarChartData(
-                barGroups: topArtworks.asMap().entries.map((e) => BarChartGroupData(
-                  x: e.key,
-                  barRods: [BarChartRodData(toY: e.value.value.toDouble(), color: AppColors.purple, width: 24, borderRadius: BorderRadius.circular(6))],
-                )).toList(),
-                titlesData: FlTitlesData(
-                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, getTitlesWidget: (v, _) {
-                    final idx = v.toInt();
-                    if (idx >= topArtworks.length) return const SizedBox.shrink();
-                    final name = topArtworks[idx].key;
-                    return Padding(padding: const EdgeInsets.only(top: 6), child: Text(name.length > 10 ? '${name.substring(0, 10)}...' : name, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)));
-                  })),
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          // Orders pie chart
+          if (total > 0) ...[
+            _SectionCard(
+              title: 'Sales vs Orders',
+              child: SizedBox(
+                height: 220,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PieChart(
+                        PieChartData(
+                          sectionsSpace: 4,
+                          centerSpaceRadius: 44,
+                          sections: [
+                            if (completed > 0)
+                              PieChartSectionData(
+                                value: completed.toDouble(),
+                                color: AppColors.success,
+                                title: '$completed',
+                                radius: 64,
+                                titleStyle: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            if (pending > 0)
+                              PieChartSectionData(
+                                value: pending.toDouble(),
+                                color: AppColors.warning,
+                                title: '$pending',
+                                radius: 64,
+                                titleStyle: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            if (total - completed - pending > 0)
+                              PieChartSectionData(
+                                value: (total - completed - pending).toDouble(),
+                                color: AppColors.info,
+                                title: '${total - completed - pending}',
+                                radius: 64,
+                                titleStyle: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _Leg(AppColors.success, 'Completed'),
+                        _Leg(AppColors.warning, 'Pending'),
+                        _Leg(AppColors.info, 'Other'),
+                      ],
+                    ),
+                  ],
                 ),
-                gridData: FlGridData(show: false),
-                borderData: FlBorderData(show: false),
-              )),
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
-        ],
+            const SizedBox(height: 24),
+          ],
 
-        // Top Artists
-        if (topArtists.isNotEmpty) ...[
-          _SectionCard(
-            title: 'Top Artists by Revenue',
-            child: Column(children: [
-              ...topArtists.asMap().entries.map((e) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(children: [
-                  CircleAvatar(radius: 14, backgroundColor: AppColors.purple.withOpacity(0.15), child: Text('${e.key + 1}', style: const TextStyle(fontSize: 11, color: AppColors.purple, fontWeight: FontWeight.bold))),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(
-                      e.value.key,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+          // Top Selling Artworks
+          if (topArtworks.isNotEmpty) ...[
+            _SectionCard(
+              title: 'Top Selling Artworks',
+              child: SizedBox(
+                height: 220,
+                child: BarChart(
+                  BarChartData(
+                    barGroups: topArtworks
+                        .asMap()
+                        .entries
+                        .map(
+                          (e) => BarChartGroupData(
+                            x: e.key,
+                            barRods: [
+                              BarChartRodData(
+                                toY: e.value.value.toDouble(),
+                                color: AppColors.purple,
+                                width: 24,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ],
+                          ),
+                        )
+                        .toList(),
+                    titlesData: FlTitlesData(
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          getTitlesWidget: (v, _) {
+                            final idx = v.toInt();
+                            if (idx >= topArtworks.length)
+                              return const SizedBox.shrink();
+                            final name = topArtworks[idx].key;
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(
+                                name.length > 10
+                                    ? '${name.substring(0, 10)}...'
+                                    : name,
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      leftTitles: AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      topTitles: AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
+                      rightTitles: AxisTitles(
+                        sideTitles: SideTitles(showTitles: false),
+                      ),
                     ),
-                    const SizedBox(height: 6),
-                    LinearProgressIndicator(
-                      value: topArtists.isNotEmpty ? e.value.value / topArtists.first.value : 0,
-                      backgroundColor: AppColors.purpleSurface,
-                      color: AppColors.purple,
-                      minHeight: 6,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ])),
-                  const SizedBox(width: 12),
-                  Text('₱${e.value.value.toStringAsFixed(0)}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.khakiDark, fontSize: 13)),
-                ]),
-              )),
-            ]),
-          ),
-          const SizedBox(height: 12),
-        ],
+                    gridData: FlGridData(show: false),
+                    borderData: FlBorderData(show: false),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
 
-        // Empty state
-        if (total == 0)
-          Center(child: Column(children: [
-            const SizedBox(height: 32),
-            const Icon(Icons.bar_chart_outlined, size: 80, color: AppColors.border),
-            const SizedBox(height: 16),
-            const Text('No data for this period', style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
-            const SizedBox(height: 8),
-            const Text('Try selecting a wider period', style: TextStyle(color: AppColors.textHint)),
-          ])),
-      ]),
+          // Top Artists
+          if (topArtists.isNotEmpty) ...[
+            _SectionCard(
+              title: 'Top Artists by Revenue',
+              child: Column(
+                children: [
+                  ...topArtists.asMap().entries.map(
+                    (e) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 14,
+                            backgroundColor: AppColors.purple.withOpacity(0.15),
+                            child: Text(
+                              '${e.key + 1}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.purple,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  e.value.key,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 6),
+                                LinearProgressIndicator(
+                                  value: topArtists.isNotEmpty
+                                      ? e.value.value / topArtists.first.value
+                                      : 0,
+                                  backgroundColor: AppColors.purpleSurface,
+                                  color: AppColors.purple,
+                                  minHeight: 6,
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            '₱${e.value.value.toStringAsFixed(0)}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.khakiDark,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+
+          // Empty state
+          if (total == 0)
+            Center(
+              child: Column(
+                children: [
+                  const SizedBox(height: 32),
+                  const Icon(
+                    Icons.bar_chart_outlined,
+                    size: 80,
+                    color: AppColors.border,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'No data for this period',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Try selecting a wider period',
+                    style: TextStyle(color: AppColors.textHint),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _Title(BuildContext ctx, String t) => Text(t, style: Theme.of(ctx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold));
+  Widget _Title(BuildContext ctx, String t) => Text(
+    t,
+    style: Theme.of(
+      ctx,
+    ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+  );
 }
 
 class _SectionCard extends StatelessWidget {
@@ -250,7 +448,12 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           child,
         ],
@@ -260,37 +463,76 @@ class _SectionCard extends StatelessWidget {
 }
 
 class _SCard extends StatelessWidget {
-  final String label, value; final IconData icon; final Color color;
+  final String label, value;
+  final IconData icon;
+  final Color color;
   const _SCard(this.label, this.value, this.icon, this.color);
   @override
-  Widget build(BuildContext context) => Expanded(child: Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: color  .withOpacity(0.08), borderRadius: BorderRadius.circular(14), border: Border.all(color: color  .withOpacity(0.2))),
-    child: Row(children: [
-      Icon(icon, color: color, size: 26),
-      const SizedBox(width: 10),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: color)),
-        Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
-      ])),
-    ]),
-  ));
+  Widget build(BuildContext context) => Expanded(
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: 26),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    color: color,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Leg extends StatelessWidget {
-  final Color color; final String label;
+  final Color color;
+  final String label;
   const _Leg(this.color, this.label);
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 5),
-    child: Row(children: [
-      Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
-      const SizedBox(width: 6),
-      Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-    ]),
+    child: Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
+    ),
   );
 }
-
-
-
-

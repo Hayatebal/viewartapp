@@ -9,6 +9,8 @@ class MaterialCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onAddToCart;
   final bool showActions;
+  final bool compact;
+  final double imageHeight;
 
   const MaterialCard({
     super.key,
@@ -16,6 +18,8 @@ class MaterialCard extends StatelessWidget {
     this.onTap,
     this.onAddToCart,
     this.showActions = true,
+    this.compact = false,
+    this.imageHeight = 170,
   });
 
   @override
@@ -25,14 +29,12 @@ class MaterialCard extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: 170,
+              height: imageHeight,
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -61,8 +63,7 @@ class MaterialCard extends StatelessWidget {
                       ),
                     ),
 
-                  if (material.stockQuantity > 0 &&
-                      material.stockQuantity <= 5)
+                  if (material.stockQuantity > 0 && material.stockQuantity <= 5)
                     Positioned(
                       top: 8,
                       right: 8,
@@ -91,7 +92,12 @@ class MaterialCard extends StatelessWidget {
 
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.fromLTRB(
+                  10,
+                  compact ? 4 : 10,
+                  10,
+                  compact ? 4 : 10,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -105,7 +111,7 @@ class MaterialCard extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 3),
+                    SizedBox(height: compact ? 1 : 3),
 
                     Text(
                       material.brand,
@@ -117,12 +123,12 @@ class MaterialCard extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 5),
+                    SizedBox(height: compact ? 1 : 5),
 
                     Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 3,
+                        vertical: compact ? 1 : 3,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.khakiLight,
@@ -139,7 +145,7 @@ class MaterialCard extends StatelessWidget {
                       ),
                     ),
 
-                    const Spacer(),
+                    SizedBox(height: compact ? 1 : 8),
 
                     Row(
                       children: [
@@ -189,19 +195,15 @@ class MaterialCard extends StatelessWidget {
   }
 
   Widget _shimmer() => Shimmer.fromColors(
-        baseColor: AppColors.khakiLight,
-        highlightColor: Colors.white,
-        child: Container(color: AppColors.khakiLight),
-      );
+    baseColor: AppColors.khakiLight,
+    highlightColor: Colors.white,
+    child: Container(color: AppColors.khakiLight),
+  );
 
   Widget _placeholder() => Container(
-        color: AppColors.khakiSurface,
-        child: const Center(
-          child: Icon(
-            Icons.image_outlined,
-            size: 50,
-            color: AppColors.khaki,
-          ),
-        ),
-      );
+    color: AppColors.khakiSurface,
+    child: const Center(
+      child: Icon(Icons.image_outlined, size: 50, color: AppColors.khaki),
+    ),
+  );
 }

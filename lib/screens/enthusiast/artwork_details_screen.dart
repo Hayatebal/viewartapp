@@ -10,6 +10,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/app_drawer.dart';
 
 class ArtworkDetailsScreen extends StatefulWidget {
   final ArtworkModel artwork;
@@ -41,10 +42,22 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     setState(() => _busy = true);
     try {
       // Immediate UI confirmation for optimistic add-to-cart
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart!'), backgroundColor: AppColors.success));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Added to cart!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
       await context.read<CartProvider>().addArtwork(widget.artwork);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -60,13 +73,23 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
   Future<void> _toggleFavorite() async {
     final user = context.read<AuthProvider>().userModel;
     if (user == null) return;
-    await context.read<FavoritesProvider>().toggleFavorite(widget.artwork.id, artworkTitle: widget.artwork.title);
+    await context.read<FavoritesProvider>().toggleFavorite(
+      widget.artwork.id,
+      artworkTitle: widget.artwork.title,
+    );
     if (mounted) {
-      final isFav = context.read<FavoritesProvider>().favoriteArtworkIds.contains(widget.artwork.id);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(isFav ? 'Added to favorites' : 'Removed from favorites'),
-        backgroundColor: AppColors.success,
-      ));
+      final isFav = context
+          .read<FavoritesProvider>()
+          .favoriteArtworkIds
+          .contains(widget.artwork.id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isFav ? 'Added to favorites' : 'Removed from favorites',
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
     }
   }
 
@@ -78,37 +101,72 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Buy Now'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Checkout ${widget.artwork.title}', style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
-          TextField(controller: _addressCtrl, decoration: const InputDecoration(labelText: 'Street Address *')),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(child: TextField(controller: _cityCtrl, decoration: const InputDecoration(labelText: 'City *'))),
-            const SizedBox(width: 8),
-            Expanded(child: TextField(controller: _zipCtrl, decoration: const InputDecoration(labelText: 'ZIP Code'))),
-          ]),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: _payMethod,
-            decoration: const InputDecoration(labelText: 'Payment Method'),
-            items: const [
-              DropdownMenuItem(value: 'Cash on Delivery', child: Text('Cash on Delivery')),
-              DropdownMenuItem(value: 'GCash', child: Text('GCash')),
-              DropdownMenuItem(value: 'Bank Transfer', child: Text('Bank Transfer')),
-            ],
-            onChanged: (v) => setState(() => _payMethod = v!),
-          ),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Checkout ${widget.artwork.title}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _addressCtrl,
+              decoration: const InputDecoration(labelText: 'Street Address *'),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _cityCtrl,
+                    decoration: const InputDecoration(labelText: 'City *'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _zipCtrl,
+                    decoration: const InputDecoration(labelText: 'ZIP Code'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _payMethod,
+              decoration: const InputDecoration(labelText: 'Payment Method'),
+              items: const [
+                DropdownMenuItem(
+                  value: 'Cash on Delivery',
+                  child: Text('Cash on Delivery'),
+                ),
+                DropdownMenuItem(value: 'GCash', child: Text('GCash')),
+                DropdownMenuItem(
+                  value: 'Bank Transfer',
+                  child: Text('Bank Transfer'),
+                ),
+              ],
+              onChanged: (v) => setState(() => _payMethod = v!),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () {
-            if (_addressCtrl.text.isEmpty || _cityCtrl.text.isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter address')));
-              return;
-            }
-            Navigator.pop(context, true);
-          }, child: const Text('Confirm')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (_addressCtrl.text.isEmpty || _cityCtrl.text.isEmpty) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Enter address')));
+                return;
+              }
+              Navigator.pop(context, true);
+            },
+            child: const Text('Confirm'),
+          ),
         ],
       ),
     );
@@ -132,7 +190,9 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
             itemType: 'artwork',
             unitPrice: artwork.price,
             quantity: 1,
-            itemImageUrl: artwork.imageUrls.isNotEmpty ? artwork.imageUrls.first : null,
+            itemImageUrl: artwork.imageUrls.isNotEmpty
+                ? artwork.imageUrls.first
+                : null,
             artistId: artwork.artistId,
           ),
         ],
@@ -152,32 +212,48 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         createdAt: DateTime.now(),
       );
       await FirestoreService.instance.placeOrder(order);
-      await FirestoreService.instance.addNotification(NotificationModel(
-        id: '',
-        userId: user.uid,
-        title: 'Order placed',
-        message: 'Your order for "${artwork.title}" is placed successfully.',
-        type: 'orders',
-        isRead: false,
-        createdAt: DateTime.now(),
-      ));
-      if (artwork.artistId.isNotEmpty) {
-        await FirestoreService.instance.addNotification(NotificationModel(
+      await FirestoreService.instance.addNotification(
+        NotificationModel(
           id: '',
-          userId: artwork.artistId,
-          title: 'Artwork ordered',
-          message: 'Your artwork "${artwork.title}" was ordered by ${user.fullName}.',
-          type: 'sales',
+          userId: user.uid,
+          title: 'Order placed',
+          message: 'Your order for "${artwork.title}" is placed successfully.',
+          type: 'orders',
           isRead: false,
           createdAt: DateTime.now(),
-        ));
+        ),
+      );
+      if (artwork.artistId.isNotEmpty) {
+        await FirestoreService.instance.addNotification(
+          NotificationModel(
+            id: '',
+            userId: artwork.artistId,
+            title: 'Artwork ordered',
+            message:
+                'Your artwork "${artwork.title}" was ordered by ${user.fullName}.',
+            type: 'sales',
+            isRead: false,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order placed successfully!'), backgroundColor: AppColors.success));
-        Navigator.pushReplacementNamed(context, '/purchases');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Order placed successfully!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pushNamed(context, '/purchases');
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -187,27 +263,56 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     final user = context.read<AuthProvider>().userModel;
     if (user == null) return;
     final artwork = widget.artwork;
-    final minBid = (artwork.currentBid > 0 ? artwork.currentBid : artwork.price) + 1;
+    final minBid =
+        (artwork.currentBid > 0 ? artwork.currentBid : artwork.price) + 1;
     final ctrl = TextEditingController(text: minBid.toStringAsFixed(0));
     final bidOk = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         title: Text('Bid on "${artwork.title}"'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('Minimum bid: ₱${minBid.toStringAsFixed(2)}', style: const TextStyle(color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
-          TextField(controller: ctrl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Your bid amount (₱)', prefixText: '₱')),
-        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Minimum bid: ₱${minBid.toStringAsFixed(2)}',
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Your bid amount (₱)',
+                prefixText: '₱',
+              ),
+            ),
+          ],
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () {
-            final value = double.tryParse(ctrl.text.replaceAll(',', '').trim()) ?? 0;
-            if (value < minBid) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Bid must be at least ₱${minBid.toStringAsFixed(2)}')));
-              return;
-            }
-            Navigator.pop(context, true);
-          }, child: const Text('Place Bid')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final value =
+                  double.tryParse(ctrl.text.replaceAll(',', '').trim()) ?? 0;
+              if (value < minBid) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Bid must be at least ₱${minBid.toStringAsFixed(2)}',
+                    ),
+                  ),
+                );
+                return;
+              }
+              Navigator.pop(context, true);
+            },
+            child: const Text('Place Bid'),
+          ),
         ],
       ),
     );
@@ -228,32 +333,49 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         createdAt: DateTime.now(),
       );
       await FirestoreService.instance.placeBid(bid);
-      await FirestoreService.instance.addNotification(NotificationModel(
-        id: '',
-        userId: user.uid,
-        title: 'Bid placed',
-        message: 'You placed a bid of ₱${value.toStringAsFixed(2)} on "${artwork.title}".',
-        type: 'bids',
-        isRead: false,
-        createdAt: DateTime.now(),
-      ));
-      if (artwork.artistId.isNotEmpty) {
-        await FirestoreService.instance.addNotification(NotificationModel(
+      await FirestoreService.instance.addNotification(
+        NotificationModel(
           id: '',
-          userId: artwork.artistId,
-          title: 'New auction bid',
-          message: '${user.fullName} placed a ₱${value.toStringAsFixed(2)} bid on your artwork "${artwork.title}".',
+          userId: user.uid,
+          title: 'Bid placed',
+          message:
+              'You placed a bid of ₱${value.toStringAsFixed(2)} on "${artwork.title}".',
           type: 'bids',
           isRead: false,
           createdAt: DateTime.now(),
-        ));
+        ),
+      );
+      if (artwork.artistId.isNotEmpty) {
+        await FirestoreService.instance.addNotification(
+          NotificationModel(
+            id: '',
+            userId: artwork.artistId,
+            title: 'New auction bid',
+            message:
+                '${user.fullName} placed a ₱${value.toStringAsFixed(2)} bid on your artwork "${artwork.title}".',
+            type: 'bids',
+            isRead: false,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
       setState(() => _currentBid = value);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bid placed successfully!'), backgroundColor: AppColors.success));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bid placed successfully!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -263,88 +385,296 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
   Widget build(BuildContext context) {
     final a = widget.artwork;
     final isInCart = context.watch<CartProvider>().contains(a.id);
-    final isFavorited = context.watch<FavoritesProvider>().favoriteArtworkIds.contains(a.id);
+    final isFavorited = context
+        .watch<FavoritesProvider>()
+        .favoriteArtworkIds
+        .contains(a.id);
     final currentBid = _currentBid ?? a.currentBid;
     final auctionEnds = a.auctionEndAt;
-    final auctionActive = a.isAuction && auctionEnds != null && auctionEnds.isAfter(DateTime.now());
+    final auctionActive =
+        a.isAuction &&
+        auctionEnds != null &&
+        auctionEnds.isAfter(DateTime.now());
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            expandedHeight: 320,
+            leading: const BackToLandingLeading(),
+            expandedHeight: 400,
             pinned: true,
             backgroundColor: AppColors.drawerBg,
             flexibleSpace: FlexibleSpaceBar(
-              background: Stack(children: [
-                PageView.builder(
-                  itemCount: a.imageUrls.length,
-                  onPageChanged: (i) => setState(() => _imgIndex = i),
-                  itemBuilder: (_, i) => CachedNetworkImage(imageUrl: a.imageUrls[i], fit: BoxFit.cover, placeholder: (_, __) => Container(color: AppColors.shimmerBase), errorWidget: (_, __, ___) => Container(color: AppColors.surface, child: const Icon(Icons.broken_image, color: AppColors.border))),
-                ),
-                if (a.imageUrls.length > 1)
-                  Positioned(bottom: 14, left: 0, right: 0, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(a.imageUrls.length, (i) => Container(margin: const EdgeInsets.symmetric(horizontal: 3), width: _imgIndex == i ? 20 : 6, height: 6, decoration: BoxDecoration(color: _imgIndex == i ? AppColors.khaki : Colors.white60, borderRadius: BorderRadius.circular(3)))))),
-                if (a.isSold)
-                  Positioned.fill(child: Container(color: Colors.black45, child: const Center(child: Text('SOLD', style: TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.bold, letterSpacing: 8))))),
-              ]),
+              background: Stack(
+                children: [
+                  PageView.builder(
+                    itemCount: a.imageUrls.length,
+                    onPageChanged: (i) => setState(() => _imgIndex = i),
+                    itemBuilder: (_, i) => CachedNetworkImage(
+                      imageUrl: a.imageUrls[i],
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) =>
+                          Container(color: AppColors.shimmerBase),
+                      errorWidget: (_, __, ___) => Container(
+                        color: AppColors.surface,
+                        child: const Icon(
+                          Icons.broken_image,
+                          color: AppColors.border,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (a.imageUrls.length > 1)
+                    Positioned(
+                      bottom: 14,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          a.imageUrls.length,
+                          (i) => Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: _imgIndex == i ? 20 : 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: _imgIndex == i
+                                  ? AppColors.khaki
+                                  : Colors.white60,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (a.isSold)
+                    Positioned.fill(
+                      child: Container(
+                        color: Colors.black45,
+                        child: const Center(
+                          child: Text(
+                            'SOLD',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 40,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 8,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: Text(a.title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold))),
-                  Row(children: [
-                    IconButton(
-                      onPressed: _toggleFavorite,
-                      icon: Icon(isFavorited ? Icons.favorite : Icons.favorite_border, color: isFavorited ? Colors.redAccent : AppColors.khaki),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          a.title,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: _toggleFavorite,
+                            icon: Icon(
+                              isFavorited
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              color: isFavorited
+                                  ? Colors.redAccent
+                                  : AppColors.khaki,
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '₱${a.price.toStringAsFixed(2)}',
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.khakiDark,
+                                ),
+                              ),
+                              if (a.isAuction)
+                                Text(
+                                  'Auction',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.warning,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline,
+                        size: 16,
+                        color: AppColors.purple,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        a.artistName,
+                        style: const TextStyle(
+                          color: AppColors.purple,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.purpleSurface,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          a.category,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: AppColors.purple,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.brush_outlined,
+                        size: 14,
+                        color: AppColors.textHint,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        a.medium,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      if (a.dimensions != null) ...[
+                        const SizedBox(width: 12),
+                        const Icon(
+                          Icons.straighten,
+                          size: 14,
+                          color: AppColors.textHint,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          a.dimensions!,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                      if (a.yearCreated != null) ...[
+                        const SizedBox(width: 12),
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 14,
+                          color: AppColors.textHint,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${a.yearCreated}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const Divider(height: 28),
+                  Text(
+                    'Description',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
                     ),
-                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text('₱${a.price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.khakiDark)),
-                      if (a.isAuction) Text('Auction', style: TextStyle(fontSize: 12, color: AppColors.warning)),
-                    ]),
-                  ]),
-                ]),
-                const SizedBox(height: 8),
-                Row(children: [
-                  const Icon(Icons.person_outline, size: 16, color: AppColors.purple),
-                  const SizedBox(width: 4),
-                  Text(a.artistName, style: const TextStyle(color: AppColors.purple, fontWeight: FontWeight.w500)),
-                  const SizedBox(width: 12),
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.purpleSurface, borderRadius: BorderRadius.circular(20)), child: Text(a.category, style: const TextStyle(fontSize: 11, color: AppColors.purple))),
-                ]),
-                const SizedBox(height: 4),
-                Row(children: [
-                  const Icon(Icons.brush_outlined, size: 14, color: AppColors.textHint),
-                  const SizedBox(width: 4),
-                  Text(a.medium, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                  if (a.dimensions != null) ...[const SizedBox(width: 12), const Icon(Icons.straighten, size: 14, color: AppColors.textHint), const SizedBox(width: 4), Text(a.dimensions!, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))],
-                  if (a.yearCreated != null) ...[const SizedBox(width: 12), const Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.textHint), const SizedBox(width: 4), Text('${a.yearCreated}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))],
-                ]),
-                const Divider(height: 28),
-                Text('Description', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Text(a.description, style: const TextStyle(height: 1.6, color: AppColors.textSecondary)),
-                if (a.isAuction) ...[
+                  ),
                   const SizedBox(height: 8),
-                  Row(children: [
-                    const Icon(Icons.gavel_outlined, size: 14, color: AppColors.warning),
-                    const SizedBox(width: 4),
-                    Text('Current bid: ₱${currentBid.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, color: AppColors.warning)),
-                    const SizedBox(width: 12),
-                    if (auctionEnds != null) Text('Ends ${auctionEnds.difference(DateTime.now()).inHours}h left', style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-                  ]),
-                  const SizedBox(height: 8),
+                  Text(
+                    a.description,
+                    style: const TextStyle(
+                      height: 1.6,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  if (a.isAuction) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.gavel_outlined,
+                          size: 14,
+                          color: AppColors.warning,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Current bid: ₱${currentBid.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.warning,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        if (auctionEnds != null)
+                          Text(
+                            'Ends ${auctionEnds.difference(DateTime.now()).inHours}h left',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  const SizedBox(height: 15),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.visibility_outlined,
+                        size: 14,
+                        color: AppColors.textHint,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${a.viewCount} views',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textHint,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 100),
                 ],
-                const SizedBox(height: 15),
-                Row(children: [
-                  const Icon(Icons.visibility_outlined, size: 14, color: AppColors.textHint),
-                  const SizedBox(width: 4),
-                  Text('${a.viewCount} views', style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
-                ]),
-                const SizedBox(height: 100),
-              ]),
+              ),
             ),
           ),
         ],
@@ -353,26 +683,50 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Row(children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: _busy || (a.isAuction && !auctionActive) ? null : (a.isAuction ? _placeBid : _addToCart),
-                      icon: _busy
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : Icon(a.isAuction ? Icons.gavel_outlined : (isInCart ? Icons.check_circle_outline : Icons.add_shopping_cart_outlined)),
-                      label: Text(a.isAuction ? 'Place Bid' : (isInCart ? 'In Cart' : 'Add to Cart')),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  if (!a.isAuction)
+                child: Row(
+                  children: [
                     Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.khaki, foregroundColor: Colors.black),
-                        onPressed: _busy ? null : _buyNow,
-                        child: const Text('Buy Now'),
+                      child: ElevatedButton.icon(
+                        onPressed: _busy || (a.isAuction && !auctionActive)
+                            ? null
+                            : (a.isAuction ? _placeBid : _addToCart),
+                        icon: _busy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Icon(
+                                a.isAuction
+                                    ? Icons.gavel_outlined
+                                    : (isInCart
+                                          ? Icons.check_circle_outline
+                                          : Icons.add_shopping_cart_outlined),
+                              ),
+                        label: Text(
+                          a.isAuction
+                              ? 'Place Bid'
+                              : (isInCart ? 'In Cart' : 'Add to Cart'),
+                        ),
                       ),
                     ),
-                ]),
+                    const SizedBox(width: 12),
+                    if (!a.isAuction)
+                      Expanded(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.khaki,
+                            foregroundColor: Colors.black,
+                          ),
+                          onPressed: _busy ? null : _buyNow,
+                          child: const Text('Buy Now'),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             )
           : null,

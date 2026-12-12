@@ -15,7 +15,8 @@ class ArtMaterialDetailsScreen extends StatefulWidget {
   const ArtMaterialDetailsScreen({super.key, required this.material});
 
   @override
-  State<ArtMaterialDetailsScreen> createState() => _ArtMaterialDetailsScreenState();
+  State<ArtMaterialDetailsScreen> createState() =>
+      _ArtMaterialDetailsScreenState();
 }
 
 class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
@@ -40,17 +41,21 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
     try {
       await context.read<CartProvider>().addMaterial(widget.material);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Added to cart!'),
-          backgroundColor: AppColors.success,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Added to cart!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: AppColors.error,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -68,34 +73,63 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(widget.material.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              widget.material.name,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 12),
-            TextField(controller: _addressCtrl, decoration: const InputDecoration(labelText: 'Street Address *')),
+            TextField(
+              controller: _addressCtrl,
+              decoration: const InputDecoration(labelText: 'Street Address *'),
+            ),
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(child: TextField(controller: _cityCtrl, decoration: const InputDecoration(labelText: 'City *'))),
-              const SizedBox(width: 8),
-              Expanded(child: TextField(controller: _zipCtrl, decoration: const InputDecoration(labelText: 'ZIP Code'))),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _cityCtrl,
+                    decoration: const InputDecoration(labelText: 'City *'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _zipCtrl,
+                    decoration: const InputDecoration(labelText: 'ZIP Code'),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _payMethod,
               decoration: const InputDecoration(labelText: 'Payment Method'),
               items: const [
-                DropdownMenuItem(value: 'Cash on Delivery', child: Text('Cash on Delivery')),
+                DropdownMenuItem(
+                  value: 'Cash on Delivery',
+                  child: Text('Cash on Delivery'),
+                ),
                 DropdownMenuItem(value: 'GCash', child: Text('GCash')),
-                DropdownMenuItem(value: 'Bank Transfer', child: Text('Bank Transfer')),
+                DropdownMenuItem(
+                  value: 'Bank Transfer',
+                  child: Text('Bank Transfer'),
+                ),
               ],
               onChanged: (v) => setState(() => _payMethod = v!),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               if (_addressCtrl.text.isEmpty || _cityCtrl.text.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter address')));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Enter address')));
                 return;
               }
               Navigator.pop(context, true);
@@ -125,7 +159,9 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
             itemType: 'material',
             unitPrice: material.price,
             quantity: 1,
-            itemImageUrl: material.imageUrls.isNotEmpty ? material.imageUrls.first : null,
+            itemImageUrl: material.imageUrls.isNotEmpty
+                ? material.imageUrls.first
+                : null,
           ),
         ],
         shippingAddress: AddressModel(
@@ -145,18 +181,22 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
       );
       await FirestoreService.instance.placeOrder(order);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Order placed successfully!'),
-          backgroundColor: AppColors.success,
-        ));
-        Navigator.pushReplacementNamed(context, '/purchases');
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Order placed successfully!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+        Navigator.pushNamed(context, '/purchases');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: AppColors.error,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -166,15 +206,22 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final material = widget.material;
-    final inCart = context.watch<CartProvider>().items.any((item) => item.itemId == material.id && item.itemType == CartItemType.material);
+    final inCart = context.watch<CartProvider>().items.any(
+      (item) =>
+          item.itemId == material.id && item.itemType == CartItemType.material,
+    );
     final available = material.stockQuantity > 0 && material.isAvailable;
 
     return Scaffold(
       appBar: AppBar(
+        leading: const BackToLandingLeading(),
         title: Text(material.name),
-        actions: [CartIconButton(onPressed: () => Navigator.pushNamed(context, '/cart'))],
+        actions: [
+          CartIconButton(
+            onPressed: () => Navigator.pushNamed(context, '/cart'),
+          ),
+        ],
       ),
-      drawer: const AppDrawer(currentRoute: '/materials'),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,30 +230,80 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
               SizedBox(
                 height: 320,
                 width: double.infinity,
-                child: Image.network(material.imageUrls.first, fit: BoxFit.cover),
+                child: Image.network(
+                  material.imageUrls.first,
+                  fit: BoxFit.cover,
+                ),
               )
             else
-              Container(height: 320, color: AppColors.surface, child: const Center(child: Icon(Icons.image_outlined, size: 60, color: AppColors.border))),
+              Container(
+                height: 320,
+                color: AppColors.surface,
+                child: const Center(
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 60,
+                    color: AppColors.border,
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(material.name, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    material.name,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Text(material.brand, style: const TextStyle(color: AppColors.purple, fontSize: 14)),
+                  Text(
+                    material.brand,
+                    style: const TextStyle(
+                      color: AppColors.purple,
+                      fontSize: 14,
+                    ),
+                  ),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 10, runSpacing: 8, children: [
-                    _Tag(label: material.category),
-                    if (material.sku != null && material.sku!.isNotEmpty) _Tag(label: 'SKU: ${material.sku}'),
-                    _Tag(label: available ? 'In stock: ${material.stockQuantity}' : 'Out of stock', color: available ? AppColors.success : AppColors.error),
-                  ]),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      _Tag(label: material.category),
+                      if (material.sku != null && material.sku!.isNotEmpty)
+                        _Tag(label: 'SKU: ${material.sku}'),
+                      _Tag(
+                        label: available
+                            ? 'In stock: ${material.stockQuantity}'
+                            : 'Out of stock',
+                        color: available ? AppColors.success : AppColors.error,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 18),
-                  Text('₱${material.price.toStringAsFixed(2)}', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.khakiDark)),
+                  Text(
+                    '₱${material.price.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.khakiDark,
+                    ),
+                  ),
                   const SizedBox(height: 18),
-                  const Text('Description', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text(
+                    'Description',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                   const SizedBox(height: 8),
-                  Text(material.description, style: const TextStyle(height: 1.6, color: AppColors.textSecondary)),
+                  Text(
+                    material.description,
+                    style: const TextStyle(
+                      height: 1.6,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -223,14 +320,30 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: _busy ? null : _addToCart,
-                        icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Icon(inCart ? Icons.check_circle_outline : Icons.add_shopping_cart_outlined),
+                        icon: _busy
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Icon(
+                                inCart
+                                    ? Icons.check_circle_outline
+                                    : Icons.add_shopping_cart_outlined,
+                              ),
                         label: Text(inCart ? 'In Cart' : 'Add to Cart'),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: AppColors.khaki, foregroundColor: Colors.black),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.khaki,
+                          foregroundColor: Colors.black,
+                        ),
                         onPressed: _busy ? null : _buyNow,
                         child: const Text('Buy Now'),
                       ),
@@ -253,8 +366,18 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(18)),
-      child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }

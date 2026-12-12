@@ -43,8 +43,10 @@ class AppColors {
   static const Color border = Color(0xFFD5CABC);
 
   // --- Drawer ---
-  static const Color drawerBg = Color(0xFF2D1F4A);
-  static const Color drawerItem = Color(0xFFE8DFD0);
-  static const Color drawerItemActive = Color(0xFFC8B89A);
-  static const Color drawerHeader = Color(0xFF3D2F5A);
+  static const Color drawerBg = Color(0xFF29243B);
+  static const Color drawerItem = Color(0xFFDDD8E8);
+  static const Color drawerItemActive = Color(0xFFF2EADC);
+  static const Color drawerItemInactive = Color(0xFF38344C);
+  static const Color drawerHeader = Color(0xFF342F48);
+  static const Color drawerActive = Color(0xFF514864);
 }

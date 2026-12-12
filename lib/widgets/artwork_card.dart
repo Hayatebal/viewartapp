@@ -12,6 +12,7 @@ class ArtworkCard extends StatelessWidget {
   final bool isFavorite;
   final bool showStatus;
   final bool compact;
+  final double? imageHeight;
 
   const ArtworkCard({
     super.key,
@@ -22,6 +23,7 @@ class ArtworkCard extends StatelessWidget {
     this.isFavorite = false,
     this.showStatus = false,
     this.compact = false,
+    this.imageHeight,
   });
 
   @override
@@ -31,14 +33,12 @@ class ArtworkCard extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: compact ? 130 : 150,
+              height: imageHeight ?? (compact ? 170 : 200),
               width: double.infinity,
               child: Stack(
                 fit: StackFit.expand,
@@ -74,7 +74,9 @@ class ArtworkCard extends StatelessWidget {
                           ),
                           child: Icon(
                             isFavorite ? Icons.favorite : Icons.favorite_border,
-                            color: isFavorite ? Colors.redAccent.shade100 : Colors.white,
+                            color: isFavorite
+                                ? Colors.redAccent.shade100
+                                : Colors.white,
                             size: 18,
                           ),
                         ),
@@ -94,7 +96,11 @@ class ArtworkCard extends StatelessWidget {
                             color: Colors.black54,
                             borderRadius: BorderRadius.circular(18),
                           ),
-                          child: const Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 18),
+                          child: const Icon(
+                            Icons.add_shopping_cart_outlined,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                         ),
                       ),
                     ),
@@ -189,31 +195,27 @@ class ArtworkCard extends StatelessWidget {
   }
 
   Widget _shimmer() => Shimmer.fromColors(
-        baseColor: AppColors.khakiLight,
-        highlightColor: Colors.white,
-        child: Container(color: AppColors.khakiLight),
-      );
+    baseColor: AppColors.khakiLight,
+    highlightColor: Colors.white,
+    child: Container(color: AppColors.khakiLight),
+  );
 
   Widget _placeholder() => Container(
-        color: AppColors.purpleSurface,
-        child: const Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.palette_outlined,
-                size: 48,
-                color: AppColors.purpleLight,
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Image pending',
-                style: TextStyle(color: AppColors.purpleLight, fontSize: 12),
-              ),
-            ],
+    color: AppColors.purpleSurface,
+    child: const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.palette_outlined, size: 48, color: AppColors.purpleLight),
+          SizedBox(height: 8),
+          Text(
+            'Image pending',
+            style: TextStyle(color: AppColors.purpleLight, fontSize: 12),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
 
 class _StatusBadge extends StatelessWidget {
@@ -237,12 +239,9 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 3,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: bg .withOpacity(0.9),
+        color: bg.withOpacity(0.9),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -256,4 +255,3 @@ class _StatusBadge extends StatelessWidget {
     );
   }
 }
-

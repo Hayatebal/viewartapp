@@ -45,6 +45,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final unread = provider.unreadCount;
     return Scaffold(
       appBar: AppBar(
+        leading: const BackToLandingLeading(),
         title: Text(unread > 0 ? 'Notifications ($unread)' : 'Notifications'),
         actions: [
           if (notifications.isNotEmpty)
@@ -55,21 +56,50 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (v == 'clear') await _dismissAll();
               },
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'read', child: _PopupMenuRow(icon: Icons.done_all_outlined, label: 'Mark all read')),
-                PopupMenuItem(value: 'clear', child: _PopupMenuRow(icon: Icons.clear_all_outlined, label: 'Clear all')),
+                PopupMenuItem(
+                  value: 'read',
+                  child: _PopupMenuRow(
+                    icon: Icons.done_all_outlined,
+                    label: 'Mark all read',
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'clear',
+                  child: _PopupMenuRow(
+                    icon: Icons.clear_all_outlined,
+                    label: 'Clear all',
+                  ),
+                ),
               ],
             ),
         ],
       ),
-      drawer: const AppDrawer(currentRoute: '/notifications'),
       body: notifications.isEmpty
-          ? const Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(Icons.notifications_none_outlined, size: 80, color: AppColors.border),
-              SizedBox(height: 16),
-              Text("You're all caught up!", style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
-              SizedBox(height: 8),
-              Text('No new notifications', style: TextStyle(color: AppColors.textHint)),
-            ]))
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.notifications_none_outlined,
+                    size: 80,
+                    color: AppColors.border,
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    "You're all caught up!",
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 16,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'No new notifications',
+                    style: TextStyle(color: AppColors.textHint),
+                  ),
+                ],
+              ),
+            )
           : ListView.separated(
               itemCount: notifications.length,
               separatorBuilder: (_, __) => const Divider(height: 1),
@@ -82,12 +112,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
                     color: AppColors.error,
-                    child: const Icon(Icons.delete_outline, color: Colors.white),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.white,
+                    ),
                   ),
-                  onDismissed: (_) => context.read<NotificationsProvider>().deleteNotification(n.id),
+                  onDismissed: (_) => context
+                      .read<NotificationsProvider>()
+                      .deleteNotification(n.id),
                   child: _NotifTile(
                     data: n,
-                    onTap: () => context.read<NotificationsProvider>().markRead(n.id),
+                    onTap: () =>
+                        context.read<NotificationsProvider>().markRead(n.id),
                   ),
                 );
               },
@@ -113,28 +149,81 @@ class _NotifTile extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
-      color: data.isRead ? null : _notificationColor(data.type)  .withOpacity(0.04),
+      color: data.isRead
+          ? null
+          : _notificationColor(data.type).withOpacity(0.04),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 44, height: 44,
-          decoration: BoxDecoration(color: _notificationColor(data.type)  .withOpacity(0.12), shape: BoxShape.circle),
-          child: Icon(_notificationIcon(data.type), color: _notificationColor(data.type), size: 22),
-        ),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text(data.title, style: TextStyle(fontWeight: data.isRead ? FontWeight.w500 : FontWeight.bold, fontSize: 14))),
-            Text(_formatTime(data.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.textHint)),
-          ]),
-          const SizedBox(height: 3),
-          Text(data.message, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4), maxLines: 2, overflow: TextOverflow.ellipsis),
-        ])),
-        if (!data.isRead) ...[
-          const SizedBox(width: 8),
-          Container(width: 8, height: 8, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: _notificationColor(data.type), shape: BoxShape.circle)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: _notificationColor(data.type).withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _notificationIcon(data.type),
+              color: _notificationColor(data.type),
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        data.title,
+                        style: TextStyle(
+                          fontWeight: data.isRead
+                              ? FontWeight.w500
+                              : FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _formatTime(data.createdAt),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textHint,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  data.message,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          if (!data.isRead) ...[
+            const SizedBox(width: 8),
+            Container(
+              width: 8,
+              height: 8,
+              margin: const EdgeInsets.only(top: 6),
+              decoration: BoxDecoration(
+                color: _notificationColor(data.type),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
         ],
-      ]),
+      ),
     ),
   );
 }
@@ -169,11 +258,13 @@ class _PopupMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      Icon(icon, size: 20, color: iconColor),
-      const SizedBox(width: 12),
-      Text(label, style: TextStyle(color: textColor, fontSize: 14)),
-    ]);
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: iconColor),
+        const SizedBox(width: 12),
+        Text(label, style: TextStyle(color: textColor, fontSize: 14)),
+      ],
+    );
   }
 }
 
@@ -191,7 +282,3 @@ Color _notificationColor(String type) {
       return AppColors.textHint;
   }
 }
-
-
-
-

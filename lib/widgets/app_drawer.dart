@@ -18,37 +18,71 @@ class AdminDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
     final cartCount = context.watch<CartProvider>().itemCount;
-    final notificationCount = context.watch<NotificationsProvider>().unreadCount;
+    final notificationCount = context
+        .watch<NotificationsProvider>()
+        .unreadCount;
     final items = const [
-      _DrawerItemData(Icons.dashboard_outlined, 'Dashboard', '/admin/dashboard'),
+      _DrawerItemData(
+        Icons.dashboard_outlined,
+        'Dashboard',
+        '/admin/dashboard',
+      ),
       _DrawerItemData(Icons.people_outline, 'Manage Users', '/admin/users'),
-      _DrawerItemData(Icons.palette_outlined, 'Manage Artworks', '/admin/artworks'),
-      _DrawerItemData(Icons.category_outlined, 'Art Materials', '/admin/materials'),
-      _DrawerItemData(Icons.shopping_bag_outlined, 'Manage Orders', '/admin/orders'),
-      _DrawerItemData(Icons.receipt_long_outlined, 'Transactions', '/admin/transactions'),
+      _DrawerItemData(
+        Icons.palette_outlined,
+        'Manage Artworks',
+        '/admin/artworks',
+      ),
+      _DrawerItemData(
+        Icons.category_outlined,
+        'Art Materials',
+        '/admin/materials',
+      ),
+      _DrawerItemData(
+        Icons.shopping_bag_outlined,
+        'Manage Orders',
+        '/admin/orders',
+      ),
+      _DrawerItemData(
+        Icons.receipt_long_outlined,
+        'Transactions',
+        '/admin/transactions',
+      ),
       _DrawerItemData(Icons.bar_chart_outlined, 'Reports', '/admin/reports'),
     ];
-    final listItems = _buildDrawerItems(context, currentRoute, items, cartCount, notificationCount);
+    final listItems = _buildDrawerItems(
+      context,
+      currentRoute,
+      items,
+      cartCount,
+      notificationCount,
+    );
 
     listItems.add(_divider());
-    listItems.add(_DrawerItem(
-      icon: Icons.person_outline,
-      label: 'Profile',
-      isActive: currentRoute == '/profile',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/profile') Navigator.pushReplacementNamed(context, '/profile');
-      },
-    ));
-    listItems.add(_DrawerItem(
-      icon: Icons.settings_outlined,
-      label: 'Settings',
-      isActive: currentRoute == '/settings',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/settings') Navigator.pushReplacementNamed(context, '/settings');
-      },
-    ));
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.person_outline,
+        label: 'Profile',
+        isActive: currentRoute == '/profile',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/profile')
+            Navigator.pushNamed(context, '/profile');
+        },
+      ),
+    );
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.settings_outlined,
+        label: 'Settings',
+        isActive: currentRoute == '/settings',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/settings')
+            Navigator.pushNamed(context, '/settings');
+        },
+      ),
+    );
 
     return Drawer(
       backgroundColor: AppColors.drawerBg,
@@ -56,7 +90,10 @@ class AdminDrawer extends StatelessWidget {
         children: [
           _DrawerHeader(user: user, roleBadge: 'ADMIN'),
           Expanded(
-            child: ListView(padding: const EdgeInsets.only(bottom: 8), children: listItems),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
+              children: listItems,
+            ),
           ),
           _logoutTile(context),
           const SizedBox(height: 20),
@@ -77,52 +114,141 @@ class ArtistDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
     final cartCount = context.watch<CartProvider>().itemCount;
-    final notificationCount = context.watch<NotificationsProvider>().unreadCount;
+    final notificationCount = context
+        .watch<NotificationsProvider>()
+        .unreadCount;
     final items = const [
       // ── Overview ──────────────────────────────────────────────
-      _DrawerItemData(Icons.dashboard_outlined,          'Dashboard',        '/artist/dashboard',    group: 'Overview'),
-      _DrawerItemData(Icons.home_outlined,               'Home',             '/home',                group: 'Overview'),
+      _DrawerItemData(
+        Icons.dashboard_outlined,
+        'Dashboard',
+        '/artist/dashboard',
+        group: 'Overview',
+      ),
+      _DrawerItemData(Icons.home_outlined, 'Home', '/home', group: 'Overview'),
       // ── Discover ──────────────────────────────────────────────
-      _DrawerItemData(Icons.museum_outlined,             'Virtual Museum',   '/museum',              group: 'Discover'),
-      _DrawerItemData(Icons.storefront_outlined,         'Marketplace',      '/marketplace',         group: 'Discover'),
+      _DrawerItemData(
+        Icons.museum_outlined,
+        'Virtual Museum',
+        '/museum',
+        group: 'Discover',
+      ),
+      _DrawerItemData(
+        Icons.storefront_outlined,
+        'Marketplace',
+        '/marketplace',
+        group: 'Discover',
+      ),
       // ── My Studio ─────────────────────────────────────────────
-      _DrawerItemData(Icons.collections_outlined,        'My Artworks',      '/artist/artworks',     group: 'My Studio'),
-      _DrawerItemData(Icons.add_photo_alternate_outlined,'Add Artwork',       '/artist/add-artwork',  group: 'My Studio'),
-      _DrawerItemData(Icons.inventory_2_outlined,        'Art Materials',    '/artist/materials',    group: 'My Studio'),
-      _DrawerItemData(Icons.add_box_outlined,            'Add Art Material', '/artist/add-material', group: 'My Studio'),
+      _DrawerItemData(
+        Icons.collections_outlined,
+        'My Artworks',
+        '/artist/artworks',
+        group: 'My Studio',
+      ),
+      _DrawerItemData(
+        Icons.add_photo_alternate_outlined,
+        'Add Artwork',
+        '/artist/add-artwork',
+        group: 'My Studio',
+      ),
+      _DrawerItemData(
+        Icons.inventory_2_outlined,
+        'Art Materials',
+        '/artist/materials',
+        group: 'My Studio',
+      ),
+      _DrawerItemData(
+        Icons.add_box_outlined,
+        'Add Art Material',
+        '/artist/add-material',
+        group: 'My Studio',
+      ),
       // ── Business ──────────────────────────────────────────────
-      _DrawerItemData(Icons.trending_up_outlined,        'My Sales',         '/artist/sales',        group: 'Business'),
-      _DrawerItemData(Icons.receipt_long_outlined,       'My Orders',        '/artist/orders',       group: 'Business'),
+      _DrawerItemData(
+        Icons.trending_up_outlined,
+        'My Sales',
+        '/artist/sales',
+        group: 'Business',
+      ),
+      _DrawerItemData(
+        Icons.receipt_long_outlined,
+        'My Orders',
+        '/artist/orders',
+        group: 'Business',
+      ),
       // ── Activity ──────────────────────────────────────────────
-      _DrawerItemData(Icons.gavel_outlined,              'My Bids',          '/bids',                group: 'Activity'),
-      _DrawerItemData(Icons.shopping_bag_outlined,        'My Purchases',     '/purchases',           group: 'Activity'),
-      _DrawerItemData(Icons.shopping_cart_outlined,       'Shopping Cart',    '/cart',                group: 'Activity'),
-      _DrawerItemData(Icons.favorite_border_outlined,    'Favorites',        '/favorites',           group: 'Activity'),
-      _DrawerItemData(Icons.notifications_outlined,      'Notifications',    '/notifications',       group: 'Activity'),
+      _DrawerItemData(
+        Icons.gavel_outlined,
+        'My Bids',
+        '/bids',
+        group: 'Activity',
+      ),
+      _DrawerItemData(
+        Icons.shopping_bag_outlined,
+        'My Purchases',
+        '/purchases',
+        group: 'Activity',
+      ),
+      _DrawerItemData(
+        Icons.shopping_cart_outlined,
+        'Shopping Cart',
+        '/cart',
+        group: 'Activity',
+      ),
+      _DrawerItemData(
+        Icons.favorite_border_outlined,
+        'Favorites',
+        '/favorites',
+        group: 'Activity',
+      ),
+      _DrawerItemData(
+        Icons.notifications_outlined,
+        'Notifications',
+        '/notifications',
+        group: 'Activity',
+      ),
       // ── Support ───────────────────────────────────────────────
-      _DrawerItemData(Icons.help_outline_outlined,       'Help & Support',   '/help',                group: 'Support'),
+      _DrawerItemData(
+        Icons.help_outline_outlined,
+        'Help & Support',
+        '/help',
+        group: 'Support',
+      ),
     ];
-    final listItems = _buildDrawerItems(context, currentRoute, items, cartCount, notificationCount);
+    final listItems = _buildDrawerItems(
+      context,
+      currentRoute,
+      items,
+      cartCount,
+      notificationCount,
+    );
 
     listItems.add(_divider());
-    listItems.add(_DrawerItem(
-      icon: Icons.person_outline,
-      label: 'Profile',
-      isActive: currentRoute == '/profile',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/profile') Navigator.pushReplacementNamed(context, '/profile');
-      },
-    ));
-    listItems.add(_DrawerItem(
-      icon: Icons.settings_outlined,
-      label: 'Settings',
-      isActive: currentRoute == '/settings',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/settings') Navigator.pushReplacementNamed(context, '/settings');
-      },
-    ));
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.person_outline,
+        label: 'Profile',
+        isActive: currentRoute == '/profile',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/profile')
+            Navigator.pushNamed(context, '/profile');
+        },
+      ),
+    );
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.settings_outlined,
+        label: 'Settings',
+        isActive: currentRoute == '/settings',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/settings')
+            Navigator.pushNamed(context, '/settings');
+        },
+      ),
+    );
 
     return Drawer(
       backgroundColor: AppColors.drawerBg,
@@ -130,7 +256,10 @@ class ArtistDrawer extends StatelessWidget {
         children: [
           _DrawerHeader(user: user, roleBadge: 'ARTIST'),
           Expanded(
-            child: ListView(padding: const EdgeInsets.only(bottom: 8), children: listItems),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
+              children: listItems,
+            ),
           ),
           _logoutTile(context),
           const SizedBox(height: 20),
@@ -151,45 +280,114 @@ class EnthusiastDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
     final cartCount = context.watch<CartProvider>().itemCount;
-    final notificationCount = context.watch<NotificationsProvider>().unreadCount;
+    final notificationCount = context
+        .watch<NotificationsProvider>()
+        .unreadCount;
     final items = const [
       // ── Discover ──────────────────────────────────────────────
-      _DrawerItemData(Icons.home_outlined,             'Home',            '/home',         group: 'Discover'),
-      _DrawerItemData(Icons.museum_outlined,            'Virtual Museum',  '/museum',       group: 'Discover'),
-      _DrawerItemData(Icons.search_outlined,            'Browse Artworks', '/browse',       group: 'Discover'),
-      _DrawerItemData(Icons.storefront_outlined,        'Marketplace',     '/marketplace',  group: 'Discover'),
-      _DrawerItemData(Icons.category_outlined,          'Art Materials',   '/materials',    group: 'Discover'),
-      _DrawerItemData(Icons.grid_view_outlined,         'Categories',      '/categories',   group: 'Discover'),
+      _DrawerItemData(Icons.home_outlined, 'Home', '/home', group: 'Discover'),
+      _DrawerItemData(
+        Icons.museum_outlined,
+        'Virtual Museum',
+        '/museum',
+        group: 'Discover',
+      ),
+      _DrawerItemData(
+        Icons.search_outlined,
+        'Browse Artworks',
+        '/browse',
+        group: 'Discover',
+      ),
+      _DrawerItemData(
+        Icons.storefront_outlined,
+        'Marketplace',
+        '/marketplace',
+        group: 'Discover',
+      ),
+      _DrawerItemData(
+        Icons.category_outlined,
+        'Art Materials',
+        '/materials',
+        group: 'Discover',
+      ),
+      _DrawerItemData(
+        Icons.grid_view_outlined,
+        'Categories',
+        '/categories',
+        group: 'Discover',
+      ),
       // ── My Activity ───────────────────────────────────────────
-      _DrawerItemData(Icons.favorite_border_outlined,   'Favorites',       '/favorites',    group: 'My Activity'),
-      _DrawerItemData(Icons.shopping_cart_outlined,     'Shopping Cart',   '/cart',         group: 'My Activity'),
-      _DrawerItemData(Icons.receipt_long_outlined,      'My Orders',       '/purchases',    group: 'My Activity'),
-      _DrawerItemData(Icons.gavel_outlined,             'My Bids',         '/bids',         group: 'My Activity'),
-      _DrawerItemData(Icons.notifications_outlined,     'Notifications',   '/notifications', group: 'My Activity'),
+      _DrawerItemData(
+        Icons.favorite_border_outlined,
+        'Favorites',
+        '/favorites',
+        group: 'My Activity',
+      ),
+      _DrawerItemData(
+        Icons.shopping_cart_outlined,
+        'Shopping Cart',
+        '/cart',
+        group: 'My Activity',
+      ),
+      _DrawerItemData(
+        Icons.receipt_long_outlined,
+        'My Orders',
+        '/purchases',
+        group: 'My Activity',
+      ),
+      _DrawerItemData(
+        Icons.gavel_outlined,
+        'My Bids',
+        '/bids',
+        group: 'My Activity',
+      ),
+      _DrawerItemData(
+        Icons.notifications_outlined,
+        'Notifications',
+        '/notifications',
+        group: 'My Activity',
+      ),
       // ── Support ───────────────────────────────────────────────
-      _DrawerItemData(Icons.help_outline_outlined,      'Help & Support',  '/help',         group: 'Support'),
+      _DrawerItemData(
+        Icons.help_outline_outlined,
+        'Help & Support',
+        '/help',
+        group: 'Support',
+      ),
     ];
-    final listItems = _buildDrawerItems(context, currentRoute, items, cartCount, notificationCount);
+    final listItems = _buildDrawerItems(
+      context,
+      currentRoute,
+      items,
+      cartCount,
+      notificationCount,
+    );
 
     listItems.add(_divider());
-    listItems.add(_DrawerItem(
-      icon: Icons.person_outline,
-      label: 'Profile',
-      isActive: currentRoute == '/profile',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/profile') Navigator.pushReplacementNamed(context, '/profile');
-      },
-    ));
-    listItems.add(_DrawerItem(
-      icon: Icons.settings_outlined,
-      label: 'Settings',
-      isActive: currentRoute == '/settings',
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != '/settings') Navigator.pushReplacementNamed(context, '/settings');
-      },
-    ));
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.person_outline,
+        label: 'Profile',
+        isActive: currentRoute == '/profile',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/profile')
+            Navigator.pushNamed(context, '/profile');
+        },
+      ),
+    );
+    listItems.add(
+      _DrawerItem(
+        icon: Icons.settings_outlined,
+        label: 'Settings',
+        isActive: currentRoute == '/settings',
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != '/settings')
+            Navigator.pushNamed(context, '/settings');
+        },
+      ),
+    );
 
     return Drawer(
       backgroundColor: AppColors.drawerBg,
@@ -197,7 +395,10 @@ class EnthusiastDrawer extends StatelessWidget {
         children: [
           _DrawerHeader(user: user, roleBadge: 'ENTHUSIAST'),
           Expanded(
-            child: ListView(padding: const EdgeInsets.only(bottom: 8), children: listItems),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
+              children: listItems,
+            ),
           ),
           _logoutTile(context),
           const SizedBox(height: 20),
@@ -205,6 +406,45 @@ class EnthusiastDrawer extends StatelessWidget {
       ),
     );
   }
+}
+
+class DrawerLeading extends StatelessWidget {
+  const DrawerLeading({super.key});
+
+  @override
+  Widget build(BuildContext context) => Builder(
+    builder: (menuContext) => IconButton(
+      icon: const Icon(Icons.menu),
+      tooltip: 'Open navigation menu',
+      onPressed: () => Scaffold.of(menuContext).openDrawer(),
+    ),
+  );
+}
+
+class BackToLandingLeading extends StatelessWidget {
+  const BackToLandingLeading({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: const Icon(Icons.arrow_back),
+    tooltip: 'Back to dashboard or home',
+    onPressed: () => _goToLandingPage(context),
+  );
+}
+
+void _goToLandingPage(BuildContext context) {
+  final role = context.read<AuthProvider>().userModel?.role;
+  final landingRoute = switch (role) {
+    'admin' => '/admin/dashboard',
+    'artist' => '/artist/dashboard',
+    _ => '/home',
+  };
+  final currentRoute = ModalRoute.of(context);
+  if (currentRoute?.settings.name == landingRoute) return;
+  if (currentRoute?.isFirst == true && currentRoute?.settings.name == null) {
+    return;
+  }
+  Navigator.of(context).pushNamedAndRemoveUntil(landingRoute, (_) => false);
 }
 
 /// Chooses the drawer implementation based on the current authenticated role.
@@ -237,7 +477,6 @@ class _DrawerItemData {
   const _DrawerItemData(this.icon, this.label, this.route, {this.group});
 }
 
-
 // ── Drawer header ─────────────────────────────────────────────────────────────
 class _DrawerHeader extends StatelessWidget {
   final dynamic user;
@@ -253,68 +492,89 @@ class _DrawerHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top + 20,
-          bottom: 20,
-          left: 20,
-          right: 20),
+        top: MediaQuery.of(context).padding.top + 20,
+        bottom: 20,
+        left: 20,
+        right: 20,
+      ),
       color: AppColors.drawerHeader,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Logo row
-          Row(children: [
-            ClipOval(
-                child: Image.asset('assets/logo.png',
-                    width: 34, height: 34, fit: BoxFit.cover)),
-            const SizedBox(width: 8),
-            const Text('ViewArt',
+          Row(
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  'assets/logo.png',
+                  width: 34,
+                  height: 34,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'ViewArt',
                 style: TextStyle(
-                    color: AppColors.khaki,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1)),
-          ]),
+                  color: AppColors.khaki,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 20),
           // Avatar
           CircleAvatar(
             radius: 32,
             backgroundColor: AppColors.khaki,
-            backgroundImage:
-                photoUrl != null ? NetworkImage(photoUrl) : null,
+            backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
             child: photoUrl == null
-                ? Text(name.isNotEmpty ? name[0].toUpperCase() : 'U',
+                ? Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : 'U',
                     style: const TextStyle(
-                        color: AppColors.purpleDark,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold))
+                      color: AppColors.purpleDark,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  )
                 : null,
           ),
           const SizedBox(height: 10),
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600)),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(email,
-              style: TextStyle(
-                  color: Colors.white .withOpacity(0.65), fontSize: 12)),
+          Text(
+            email,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.65),
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(height: 8),
           Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: AppColors.khaki .withOpacity(0.25),
+              color: AppColors.khaki.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(20),
-              border:
-                  Border.all(color: AppColors.khaki .withOpacity(0.5)),
+              border: Border.all(color: AppColors.khaki.withValues(alpha: 0.5)),
             ),
-            child: Text(roleBadge,
-                style: const TextStyle(
-                    color: AppColors.khakiLight,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5)),
+            child: Text(
+              roleBadge,
+              style: const TextStyle(
+                color: AppColors.khakiLight,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
+              ),
+            ),
           ),
         ],
       ),
@@ -332,7 +592,7 @@ class _GroupLabel extends StatelessWidget {
     child: Text(
       label.toUpperCase(),
       style: TextStyle(
-        color: AppColors.khaki .withOpacity(0.45),
+        color: const Color(0xFFA9A1BC),
         fontSize: 10,
         fontWeight: FontWeight.bold,
         letterSpacing: 1.4,
@@ -348,31 +608,36 @@ class _DrawerItem extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
   final int? badgeCount;
-  const _DrawerItem(
-      {required this.icon,
-      required this.label,
-      required this.isActive,
-      required this.onTap,
-      this.badgeCount});
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.isActive,
+    required this.onTap,
+    this.badgeCount,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: isActive ? AppColors.drawerActive : AppColors.drawerItemInactive,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: ListTile(
-        leading: Icon(icon,
-            color: isActive
-                ? AppColors.drawerItemActive
-                : AppColors.drawerItem .withOpacity(0.7),
-            size: 22),
-        title: Text(label,
-            style: TextStyle(
-                color: isActive
-                    ? AppColors.drawerItemActive
-                    : AppColors.drawerItem,
-                fontWeight:
-                    isActive ? FontWeight.w600 : FontWeight.normal,
-                fontSize: 14)),
+        leading: Icon(
+          icon,
+          color: isActive ? AppColors.drawerItemActive : AppColors.drawerItem,
+          size: 22,
+        ),
+        title: Text(
+          label,
+          style: TextStyle(
+            color: isActive ? AppColors.drawerItemActive : AppColors.drawerItem,
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+            fontSize: 14,
+          ),
+        ),
         trailing: badgeCount != null && badgeCount! > 0
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -393,18 +658,25 @@ class _DrawerItem extends StatelessWidget {
         onTap: onTap,
         dense: true,
         selected: isActive,
-        tileColor: isActive ? AppColors.khaki .withOpacity(0.15) : null,
-        selectedTileColor: AppColors.khaki .withOpacity(0.15),
-        splashColor: Colors.white .withOpacity(0.12),
-        hoverColor: Colors.white .withOpacity(0.08),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        tileColor: isActive
+            ? AppColors.drawerActive
+            : AppColors.drawerItemInactive,
+        selectedTileColor: AppColors.drawerActive,
+        splashColor: const Color(0x1FFFFFFF),
+        hoverColor: const Color(0x14FFFFFF),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 }
 
-List<Widget> _buildDrawerItems(BuildContext context, String currentRoute, List<_DrawerItemData> items, int cartCount, int notificationCount) {
+List<Widget> _buildDrawerItems(
+  BuildContext context,
+  String currentRoute,
+  List<_DrawerItemData> items,
+  int cartCount,
+  int notificationCount,
+) {
   final listItems = <Widget>[];
   String? lastGroup;
   for (final item in items) {
@@ -415,38 +687,52 @@ List<Widget> _buildDrawerItems(BuildContext context, String currentRoute, List<_
       listItems.add(_GroupLabel(item.group!));
       lastGroup = item.group;
     }
-    listItems.add(_DrawerItem(
-      icon: item.icon,
-      label: item.label,
-      isActive: currentRoute == item.route,
-      onTap: () {
-        Navigator.pop(context);
-        if (currentRoute != item.route) Navigator.pushReplacementNamed(context, item.route);
-      },
-      badgeCount: item.route == '/cart'
-          ? cartCount
-          : item.route == '/notifications'
-              ? notificationCount
-              : null,
-    ));
+    listItems.add(
+      _DrawerItem(
+        icon: item.icon,
+        label: item.label,
+        isActive: currentRoute == item.route,
+        onTap: () {
+          Navigator.pop(context);
+          if (currentRoute != item.route)
+            Navigator.pushNamed(context, item.route);
+        },
+        badgeCount: item.route == '/cart'
+            ? cartCount
+            : item.route == '/notifications'
+            ? notificationCount
+            : null,
+      ),
+    );
   }
   return listItems;
 }
 
 Widget _divider() => Divider(
-      color: Colors.white.withOpacity(0.1),
-      height: 20,
-      indent: 20,
-      endIndent: 20,
-    );
+  color: Colors.white.withValues(alpha: 0.1),
+  height: 20,
+  indent: 20,
+  endIndent: 20,
+);
 
 Widget _logoutTile(BuildContext context) {
   return Container(
     margin: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(
+      color: AppColors.drawerItemInactive,
+      borderRadius: BorderRadius.circular(10),
+    ),
     child: ListTile(
-      leading: const Icon(Icons.logout, color: AppColors.error),
-      title: const Text('Logout', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.error),
+      leading: const Icon(Icons.logout, color: Color(0xFFE9A2A2)),
+      title: const Text(
+        'Logout',
+        style: TextStyle(color: Color(0xFFE9A2A2), fontWeight: FontWeight.w600),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: Color(0xFFE9A2A2)),
+      tileColor: AppColors.drawerItemInactive,
+      selectedTileColor: AppColors.drawerItemInactive,
+      splashColor: const Color(0x1FFFFFFF),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       onTap: () async {
         if (!context.mounted) return;
         final confirm = await showDialog<bool>(
@@ -485,5 +771,3 @@ Widget _logoutTile(BuildContext context) {
     ),
   );
 }
-
-

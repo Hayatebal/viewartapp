@@ -19,59 +19,101 @@ class _MyArtworksScreenState extends State<MyArtworksScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tab;
   @override
-  void initState() { super.initState(); _tab = TabController(length: 4, vsync: this); }
+  void initState() {
+    super.initState();
+    _tab = TabController(length: 4, vsync: this);
+  }
+
   @override
-  void dispose() { _tab.dispose(); super.dispose(); }
+  void dispose() {
+    _tab.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('My Artworks')),
-        drawer: const ArtistDrawer(currentRoute: '/artist/artworks'),
+        appBar: AppBar(
+          leading: const BackToLandingLeading(),
+          title: const Text('My Artworks'),
+        ),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     final uid = user.uid;
     return Scaffold(
       appBar: AppBar(
+        leading: const BackToLandingLeading(),
         title: const Text('My Artworks'),
         actions: [
           IconButton(
             icon: const Icon(Icons.favorite_border_outlined),
             onPressed: () => Navigator.pushNamed(context, '/favorites'),
           ),
-          CartIconButton(onPressed: () => Navigator.pushNamed(context, '/cart')),
+          CartIconButton(
+            onPressed: () => Navigator.pushNamed(context, '/cart'),
+          ),
         ],
         bottom: TabBar(
           controller: _tab,
           indicatorColor: AppColors.khaki,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
-          tabs: const [Tab(text: 'All'), Tab(text: 'Approved'), Tab(text: 'Pending'), Tab(text: 'Rejected')],
+          tabs: const [
+            Tab(text: 'All'),
+            Tab(text: 'Approved'),
+            Tab(text: 'Pending'),
+            Tab(text: 'Rejected'),
+          ],
         ),
       ),
-      drawer: const ArtistDrawer(currentRoute: '/artist/artworks'),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddArtworkScreen())),
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AddArtworkScreen()),
+        ),
         child: const Icon(Icons.add),
       ),
       body: StreamBuilder<List<ArtworkModel>>(
         stream: FirestoreService.instance.streamArtistArtworks(uid),
         builder: (ctx, snap) {
-          if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState == ConnectionState.waiting)
+            return const Center(child: CircularProgressIndicator());
           if (snap.hasError) {
-            return Center(child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.error_outline, size: 72, color: AppColors.error),
-                const SizedBox(height: 12),
-                const Text('Failed to load artworks', style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
-                const SizedBox(height: 8),
-                Text(snap.error.toString(), style: const TextStyle(color: AppColors.textHint, fontSize: 12), textAlign: TextAlign.center),
-              ]),
-            ));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 72,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Failed to load artworks',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      snap.error.toString(),
+                      style: const TextStyle(
+                        color: AppColors.textHint,
+                        fontSize: 12,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           final all = snap.data ?? [];
           final pendingCount = all.where((a) => a.status == 'pending').length;
@@ -85,30 +127,80 @@ class _MyArtworksScreenState extends State<MyArtworksScreen>
                   decoration: BoxDecoration(
                     color: AppColors.warningLight,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.warning.withOpacity(0.35)),
+                    border: Border.all(
+                      color: AppColors.warning.withOpacity(0.35),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'You have $pendingCount artwork${pendingCount == 1 ? '' : 's'} waiting for admin approval.',
-                        style: const TextStyle(color: AppColors.khakiDark, fontSize: 14, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: AppColors.khakiDark,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       const Text(
                         'Pending artwork stays in My Artworks. Check the Pending tab if it seems to disappear from the Approved view.',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
                 ),
               Expanded(
-                child: TabBarView(controller: _tab, children: [
-                  _Grid(artworks: all, onTap: (a) => Navigator.push(context, MaterialPageRoute(builder: (_) => AddArtworkScreen(artwork: a)))),
-                  _Grid(artworks: all.where((a) => a.status == 'approved').toList(), onTap: (a) => Navigator.push(context, MaterialPageRoute(builder: (_) => AddArtworkScreen(artwork: a)))),
-                  _Grid(artworks: all.where((a) => a.status == 'pending').toList(), onTap: (a) => Navigator.push(context, MaterialPageRoute(builder: (_) => AddArtworkScreen(artwork: a)))),
-                  _Grid(artworks: all.where((a) => a.status == 'rejected').toList(), onTap: (a) => Navigator.push(context, MaterialPageRoute(builder: (_) => AddArtworkScreen(artwork: a)))),
-                ]),
+                child: TabBarView(
+                  controller: _tab,
+                  children: [
+                    _Grid(
+                      artworks: all,
+                      onTap: (a) => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddArtworkScreen(artwork: a),
+                        ),
+                      ),
+                    ),
+                    _Grid(
+                      artworks: all
+                          .where((a) => a.status == 'approved')
+                          .toList(),
+                      onTap: (a) => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddArtworkScreen(artwork: a),
+                        ),
+                      ),
+                    ),
+                    _Grid(
+                      artworks: all
+                          .where((a) => a.status == 'pending')
+                          .toList(),
+                      onTap: (a) => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddArtworkScreen(artwork: a),
+                        ),
+                      ),
+                    ),
+                    _Grid(
+                      artworks: all
+                          .where((a) => a.status == 'rejected')
+                          .toList(),
+                      onTap: (a) => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AddArtworkScreen(artwork: a),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           );
@@ -128,11 +220,19 @@ class _Grid extends StatelessWidget {
     if (artworks.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 16),
-        child: const Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.palette_outlined, size: 64, color: AppColors.border),
-          SizedBox(height: 12),
-          Text('No artworks here', style: TextStyle(color: AppColors.textSecondary)),
-        ])),
+        child: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.palette_outlined, size: 64, color: AppColors.border),
+              SizedBox(height: 12),
+              Text(
+                'No artworks here',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
       );
     }
     final bottom = MediaQuery.of(context).padding.bottom;
@@ -143,10 +243,15 @@ class _Grid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 0.80,
+        childAspectRatio: 0.68,
       ),
       itemCount: artworks.length,
-      itemBuilder: (_, i) => ArtworkCard(artwork: artworks[i], compact: true, showStatus: true, onTap: () => onTap(artworks[i])),
+      itemBuilder: (_, i) => ArtworkCard(
+        artwork: artworks[i],
+        compact: true,
+        showStatus: true,
+        onTap: () => onTap(artworks[i]),
+      ),
     );
   }
 }

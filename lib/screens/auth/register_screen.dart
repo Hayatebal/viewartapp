@@ -69,7 +69,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final auth = context.watch<AuthProvider>();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Create Account')),
+      appBar: AppBar(
+        leading: const BackButton(),
+        title: const Text('Create Account'),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {

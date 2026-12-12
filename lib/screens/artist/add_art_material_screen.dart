@@ -55,8 +55,12 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
 
   @override
   void dispose() {
-    _nameCtrl.dispose(); _descCtrl.dispose(); _priceCtrl.dispose();
-    _stockCtrl.dispose(); _brandCtrl.dispose(); _skuCtrl.dispose();
+    _nameCtrl.dispose();
+    _descCtrl.dispose();
+    _priceCtrl.dispose();
+    _stockCtrl.dispose();
+    _brandCtrl.dispose();
+    _skuCtrl.dispose();
     super.dispose();
   }
 
@@ -71,10 +75,12 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     if (_existingUrls.isEmpty && _newImages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Please add at least one product photo'),
-        backgroundColor: AppColors.warning,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please add at least one product photo'),
+          backgroundColor: AppColors.warning,
+        ),
+      );
       return;
     }
     final currentUser = context.read<AuthProvider>().userModel;
@@ -84,7 +90,9 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
       // Upload new local images to Cloudinary
       List<String> uploadedUrls = [];
       if (_newImages.isNotEmpty) {
-        uploadedUrls = await CloudinaryService.instance.uploadMaterialImages(_newImages);
+        uploadedUrls = await CloudinaryService.instance.uploadMaterialImages(
+          _newImages,
+        );
       }
       final allUrls = [..._existingUrls, ...uploadedUrls];
 
@@ -100,15 +108,18 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
           'isAvailable': _isAvailable,
         });
         if (currentUser != null) {
-          await FirestoreService.instance.addNotification(NotificationModel(
-            id: '',
-            userId: currentUser.uid,
-            title: 'Material updated',
-            message: 'Your material "${_nameCtrl.text.trim()}" has been updated successfully.',
-            type: 'materials',
-            isRead: false,
-            createdAt: DateTime.now(),
-          ));
+          await FirestoreService.instance.addNotification(
+            NotificationModel(
+              id: '',
+              userId: currentUser.uid,
+              title: 'Material updated',
+              message:
+                  'Your material "${_nameCtrl.text.trim()}" has been updated successfully.',
+              type: 'materials',
+              isRead: false,
+              createdAt: DateTime.now(),
+            ),
+          );
         }
       } else {
         final material = ArtMaterialModel(
@@ -127,27 +138,36 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
         );
         await FirestoreService.instance.addMaterial(material);
         if (currentUser != null) {
-          await FirestoreService.instance.addNotification(NotificationModel(
-            id: '',
-            userId: currentUser.uid,
-            title: 'Material listed',
-            message: 'Your material "${_nameCtrl.text.trim()}" is now listed for sale.',
-            type: 'materials',
-            isRead: false,
-            createdAt: DateTime.now(),
-          ));
+          await FirestoreService.instance.addNotification(
+            NotificationModel(
+              id: '',
+              userId: currentUser.uid,
+              title: 'Material listed',
+              message:
+                  'Your material "${_nameCtrl.text.trim()}" is now listed for sale.',
+              type: 'materials',
+              isRead: false,
+              createdAt: DateTime.now(),
+            ),
+          );
         }
       }
 
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(_isEditing ? 'Material updated!' : 'Material listed for sale!'),
-        backgroundColor: AppColors.success,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isEditing ? 'Material updated!' : 'Material listed for sale!',
+          ),
+          backgroundColor: AppColors.success,
+        ),
+      );
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error),
+      );
       setState(() => _saving = false);
     }
   }
@@ -156,161 +176,267 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const BackToLandingLeading(),
         title: Text(_isEditing ? 'Edit Art Material' : 'Add Art Material'),
         actions: [
           if (_saving)
-            const Padding(padding: EdgeInsets.all(16), child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)))
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              ),
+            )
           else
             TextButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.check, color: AppColors.khakiLight),
-              label: Text(_isEditing ? 'Update' : 'List', style: const TextStyle(color: AppColors.khakiLight, fontWeight: FontWeight.bold)),
+              label: Text(
+                _isEditing ? 'Update' : 'List',
+                style: const TextStyle(
+                  color: AppColors.khakiLight,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
         ],
       ),
-      drawer: _isEditing ? null : const ArtistDrawer(currentRoute: '/artist/add-material'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
           key: _form,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-            // ── Product photos ───────────────────────────────────────
-            _SectionLabel('Product Photos'),
-            const SizedBox(height: 4),
-            const Text('Add clear photos of your product (max 6)', style: TextStyle(fontSize: 12, color: AppColors.textHint)),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 110,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  // Add-photo tile
-                  GestureDetector(
-                    onTap: _pickImages,
-                    child: Container(
-                      width: 110, height: 110, margin: const EdgeInsets.only(right: 10),
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.purple.withValues(alpha: 102), style: BorderStyle.solid),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Product photos ───────────────────────────────────────
+              _SectionLabel('Product Photos'),
+              const SizedBox(height: 4),
+              const Text(
+                'Add clear photos of your product (max 6)',
+                style: TextStyle(fontSize: 12, color: AppColors.textHint),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 110,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    // Add-photo tile
+                    GestureDetector(
+                      onTap: _pickImages,
+                      child: Container(
+                        width: 110,
+                        height: 110,
+                        margin: const EdgeInsets.only(right: 10),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.purple.withValues(alpha: 102),
+                            style: BorderStyle.solid,
+                          ),
+                        ),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.add_photo_alternate_outlined,
+                              size: 32,
+                              color: AppColors.purple,
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Add Photos',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(Icons.add_photo_alternate_outlined, size: 32, color: AppColors.purple),
-                        SizedBox(height: 4),
-                        Text('Add Photos', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                      ]),
+                    ),
+                    // Existing network images
+                    ..._existingUrls.asMap().entries.map(
+                      (e) => _ImageThumb.network(
+                        url: e.value,
+                        onRemove: () =>
+                            setState(() => _existingUrls.removeAt(e.key)),
+                      ),
+                    ),
+                    // Newly picked local images
+                    ..._newImages.asMap().entries.map(
+                      (e) => _ImageThumb.file(
+                        file: e.value,
+                        onRemove: () =>
+                            setState(() => _newImages.removeAt(e.key)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // ── Product details ──────────────────────────────────────
+              _SectionLabel('Product Details'),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(labelText: 'Product Name *'),
+                textCapitalization: TextCapitalization.words,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Product name is required'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _descCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Description *',
+                  alignLabelWithHint: true,
+                  hintText: 'Describe the material, quality, usage...',
+                ),
+                maxLines: 4,
+                validator: (v) => v == null || v.trim().isEmpty
+                    ? 'Description is required'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _category,
+                decoration: const InputDecoration(labelText: 'Category *'),
+                items: AppConstants.materialCategories
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: (v) => setState(() => _category = v!),
+                validator: (v) => v == null ? 'Select a category' : null,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _brandCtrl,
+                      decoration: const InputDecoration(labelText: 'Brand *'),
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Brand is required'
+                          : null,
                     ),
                   ),
-                  // Existing network images
-                  ..._existingUrls.asMap().entries.map((e) => _ImageThumb.network(
-                    url: e.value, onRemove: () => setState(() => _existingUrls.removeAt(e.key)),
-                  )),
-                  // Newly picked local images
-                  ..._newImages.asMap().entries.map((e) => _ImageThumb.file(
-                    file: e.value, onRemove: () => setState(() => _newImages.removeAt(e.key)),
-                  )),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _skuCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'SKU / Item Code',
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 22),
+              const SizedBox(height: 22),
 
-            // ── Product details ──────────────────────────────────────
-            _SectionLabel('Product Details'),
-            const SizedBox(height: 10),
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Product Name *'),
-              textCapitalization: TextCapitalization.words,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Product name is required' : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _descCtrl,
-              decoration: const InputDecoration(labelText: 'Description *', alignLabelWithHint: true, hintText: 'Describe the material, quality, usage...'),
-              maxLines: 4,
-              validator: (v) => v == null || v.trim().isEmpty ? 'Description is required' : null,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Category *'),
-              items: AppConstants.materialCategories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (v) => setState(() => _category = v!),
-              validator: (v) => v == null ? 'Select a category' : null,
-            ),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: TextFormField(
-                controller: _brandCtrl,
-                decoration: const InputDecoration(labelText: 'Brand *'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Brand is required' : null,
-              )),
-              const SizedBox(width: 12),
-              Expanded(child: TextFormField(
-                controller: _skuCtrl,
-                decoration: const InputDecoration(labelText: 'SKU / Item Code'),
-              )),
-            ]),
-            const SizedBox(height: 22),
-
-            // ── Pricing & stock ──────────────────────────────────────
-            _SectionLabel('Pricing & Inventory'),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: TextFormField(
-                controller: _priceCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Price (₱) *', prefixText: '₱ '),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Required';
-                  final n = double.tryParse(v.trim());
-                  if (n == null || n <= 0) return 'Enter valid price';
-                  return null;
-                },
-              )),
-              const SizedBox(width: 12),
-              Expanded(child: TextFormField(
-                controller: _stockCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Stock Qty *'),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Required';
-                  if (int.tryParse(v.trim()) == null) return 'Whole number';
-                  return null;
-                },
-              )),
-            ]),
-            if (_isEditing) ...[
-              const SizedBox(height: 12),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Available for sale', style: TextStyle(fontWeight: FontWeight.w500)),
-                subtitle: Text(_isAvailable ? 'Visible to buyers' : 'Hidden from buyers', style: const TextStyle(fontSize: 12, color: AppColors.textHint)),
-                value: _isAvailable,
-                onChanged: (v) => setState(() => _isAvailable = v),
-                activeThumbColor: AppColors.purple,
+              // ── Pricing & stock ──────────────────────────────────────
+              _SectionLabel('Pricing & Inventory'),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _priceCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Price (₱) *',
+                        prefixText: '₱ ',
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return 'Required';
+                        final n = double.tryParse(v.trim());
+                        if (n == null || n <= 0) return 'Enter valid price';
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _stockCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Stock Qty *',
+                      ),
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return 'Required';
+                        if (int.tryParse(v.trim()) == null)
+                          return 'Whole number';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
               ),
+              if (_isEditing) ...[
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Available for sale',
+                    style: TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  subtitle: Text(
+                    _isAvailable ? 'Visible to buyers' : 'Hidden from buyers',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textHint,
+                    ),
+                  ),
+                  value: _isAvailable,
+                  onChanged: (v) => setState(() => _isAvailable = v),
+                  activeThumbColor: AppColors.purple,
+                ),
+              ],
+              const SizedBox(height: 28),
+
+              // ── Submit button ────────────────────────────────────────
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _saving ? null : _submit,
+                  child: _saving
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.storefront_outlined),
+                            const SizedBox(width: 8),
+                            Text(
+                              _isEditing ? 'Update Material' : 'List for Sale',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: 28),
-
-            // ── Submit button ────────────────────────────────────────
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _saving ? null : _submit,
-                child: _saving
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.storefront_outlined),
-                        const SizedBox(width: 8),
-                        Text(_isEditing ? 'Update Material' : 'List for Sale', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                      ]),
-              ),
-            ),
-            const SizedBox(height: 24),
-          ]),
+          ),
         ),
       ),
     );
@@ -325,7 +451,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.purple),
+    style: const TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 15,
+      color: AppColors.purple,
+    ),
   );
 }
 
@@ -334,32 +464,50 @@ class _ImageThumb extends StatelessWidget {
   final File? file;
   final VoidCallback onRemove;
 
-  const _ImageThumb.network({required String this.url, required this.onRemove}) : file = null;
-  const _ImageThumb.file({required File this.file, required this.onRemove}) : url = null;
+  const _ImageThumb.network({required String this.url, required this.onRemove})
+    : file = null;
+  const _ImageThumb.file({required File this.file, required this.onRemove})
+    : url = null;
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-    Container(
-      width: 110, height: 110, margin: const EdgeInsets.only(right: 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: AppColors.shimmerBase),
-      clipBehavior: Clip.antiAlias,
-      child: url != null
-          ? Image.network(url!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined, color: AppColors.border))
-          : Image.file(file!, fit: BoxFit.cover),
-    ),
-    Positioned(top: 4, right: 14,
-      child: GestureDetector(
-        onTap: onRemove,
-        child: Container(
-          width: 22, height: 22,
-          decoration: const BoxDecoration(color: AppColors.error, shape: BoxShape.circle),
-          child: const Icon(Icons.close, color: Colors.white, size: 14),
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Container(
+        width: 110,
+        height: 110,
+        margin: const EdgeInsets.only(right: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: AppColors.shimmerBase,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: url != null
+            ? Image.network(
+                url!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.broken_image_outlined,
+                  color: AppColors.border,
+                ),
+              )
+            : Image.file(file!, fit: BoxFit.cover),
+      ),
+      Positioned(
+        top: 4,
+        right: 14,
+        child: GestureDetector(
+          onTap: onRemove,
+          child: Container(
+            width: 22,
+            height: 22,
+            decoration: const BoxDecoration(
+              color: AppColors.error,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.close, color: Colors.white, size: 14),
+          ),
         ),
       ),
-    ),
-  ]);
+    ],
+  );
 }
-
-
-
-
