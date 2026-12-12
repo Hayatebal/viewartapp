@@ -283,7 +283,7 @@ class _CartTile extends StatelessWidget {
               imageUrl: item.itemImageUrl ?? '',
               width: 72,
               height: 72,
-              fit: BoxFit.cover,
+              fit: BoxFit.fill,
               errorWidget: (_, __, ___) => Container(
                 width: 72,
                 height: 72,
@@ -394,39 +394,42 @@ class _OrderSummary extends StatelessWidget {
       (subtotal * AppConstants.platformFeeRate).toStringAsFixed(2),
     );
     final total = subtotal + shipping + platformFee;
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Row('Subtotal', '₱${subtotal.toStringAsFixed(2)}'),
-          _Row('Shipping', '₱${shipping.toStringAsFixed(2)}'),
-          _Row('Platform Fee', '₱${platformFee.toStringAsFixed(2)}'),
-          const Divider(),
-          _Row('Total', '₱${total.toStringAsFixed(2)}', bold: true),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              onPressed: busy ? null : onCheckout,
-              child: busy
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text('Proceed to Checkout'),
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Row('Subtotal', '₱${subtotal.toStringAsFixed(2)}'),
+            _Row('Shipping', '₱${shipping.toStringAsFixed(2)}'),
+            _Row('Platform Fee', '₱${platformFee.toStringAsFixed(2)}'),
+            const Divider(),
+            _Row('Total', '₱${total.toStringAsFixed(2)}', bold: true),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: busy ? null : onCheckout,
+                child: busy
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Proceed to Checkout'),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

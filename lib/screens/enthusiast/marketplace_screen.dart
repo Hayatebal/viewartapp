@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/art_material_model.dart';
@@ -24,8 +26,17 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   String _artworkSearch = '';
   String? _artworkCategory;
   String _sort = 'newest';
-  String _materialSearch = '';
   String? _materialCategory;
+  String _materialSort = 'newest';
+  late Stream<List<ArtworkModel>> _artworksStream;
+  late Stream<List<ArtMaterialModel>> _materialsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _artworksStream = FirestoreService.instance.streamVisibleArtworks();
+    _materialsStream = FirestoreService.instance.streamMaterials();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +52,9 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             ),
           ],
           bottom: const TabBar(
+            indicatorColor: AppColors.khaki,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white60,
             tabs: [
               Tab(text: 'Artworks'),
               Tab(text: 'Materials'),
@@ -76,6 +90,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     child: DropdownButtonFormField<String?>(
                       initialValue: _artworkCategory,
                       isDense: true,
+                      isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Category',
                         contentPadding: EdgeInsets.symmetric(
@@ -86,7 +101,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                       items: [
                         const DropdownMenuItem(
                           value: null,
-                          child: Text('All Categories'),
+                          child: Text(
+                            'All Categories',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         ...AppConstants.artCategories.map(
                           (c) => DropdownMenuItem(
@@ -95,7 +114,13 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                           ),
                         ),
                       ],
-                      onChanged: (v) => setState(() => _artworkCategory = v),
+                      onChanged: (value) {
+                        setState(() {
+                          _artworkCategory = value;
+                          _artworksStream = FirestoreService.instance
+                              .streamVisibleArtworks(category: value);
+                        });
+                      },
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -103,6 +128,29 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                     child: DropdownButtonFormField<String>(
                       initialValue: _sort,
                       isDense: true,
+                      isExpanded: true,
+                      selectedItemBuilder: (_) => const [
+                        Text(
+                          'Newest',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Low → High',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'High → Low',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'Most Viewed',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                       decoration: const InputDecoration(
                         labelText: 'Sort by',
                         contentPadding: EdgeInsets.symmetric(
@@ -139,12 +187,12 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         const SizedBox(height: 8),
         Expanded(
           child: StreamBuilder<List<ArtworkModel>>(
-            stream: FirestoreService.instance.streamVisibleArtworks(
-              category: _artworkCategory,
-            ),
+            stream: _artworksStream,
             builder: (ctx, snap) {
-              if (snap.connectionState == ConnectionState.waiting)
+              if (snap.connectionState == ConnectionState.waiting &&
+                  !snap.hasData) {
                 return const Center(child: CircularProgressIndicator());
+              }
               var list = snap.data ?? [];
               if (_artworkSearch.isNotEmpty) {
                 list = list
@@ -269,36 +317,101 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
             children: [
-              TextField(
-                decoration: const InputDecoration(
-                  hintText: 'Search materials...',
-                  prefixIcon: Icon(Icons.search),
-                ),
-                onChanged: (v) =>
-                    setState(() => _materialSearch = v.toLowerCase()),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 36,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    _Chip(
-                      'All',
-                      _materialCategory == null,
-                      () => setState(() => _materialCategory = null),
+              Expanded(
+                child: DropdownButtonFormField<String?>(
+                  initialValue: _materialCategory,
+                  isDense: true,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                  ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text(
+                        'All Categories',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     ...AppConstants.materialCategories.map(
-                      (c) => _Chip(
-                        c,
-                        _materialCategory == c,
-                        () => setState(() => _materialCategory = c),
+                      (category) => DropdownMenuItem(
+                        value: category,
+                        child: Text(
+                          category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],
+                  onChanged: (value) {
+                    setState(() {
+                      _materialCategory = value;
+                      _materialsStream = FirestoreService.instance
+                          .streamMaterials(category: value);
+                    });
+                  },
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  initialValue: _materialSort,
+                  isDense: true,
+                  isExpanded: true,
+                  selectedItemBuilder: (_) => const [
+                    Text(
+                      'Newest',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'Low → High',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'High → Low',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text('A → Z', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Sort by',
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'newest', child: Text('Newest')),
+                    DropdownMenuItem(
+                      value: 'price_asc',
+                      child: Text('Price: Low → High'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'price_desc',
+                      child: Text('Price: High → Low'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'name_asc',
+                      child: Text('Name: A → Z'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _materialSort = value);
+                    }
+                  },
                 ),
               ),
             ],
@@ -306,21 +419,36 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
         ),
         Expanded(
           child: StreamBuilder<List<ArtMaterialModel>>(
-            stream: FirestoreService.instance.streamMaterials(
-              category: _materialCategory,
-            ),
+            stream: _materialsStream,
             builder: (ctx, snap) {
-              if (snap.connectionState == ConnectionState.waiting)
+              if (snap.hasError) {
+                return Center(
+                  child: Text(
+                    'Could not load materials: ${snap.error}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                );
+              }
+              if (snap.connectionState == ConnectionState.waiting &&
+                  !snap.hasData) {
                 return const Center(child: CircularProgressIndicator());
+              }
               var list = snap.data ?? [];
-              if (_materialSearch.isNotEmpty) {
-                list = list
-                    .where(
-                      (m) =>
-                          m.name.toLowerCase().contains(_materialSearch) ||
-                          m.brand.toLowerCase().contains(_materialSearch),
-                    )
-                    .toList();
+              switch (_materialSort) {
+                case 'price_asc':
+                  list = [...list]..sort((a, b) => a.price.compareTo(b.price));
+                  break;
+                case 'price_desc':
+                  list = [...list]..sort((a, b) => b.price.compareTo(a.price));
+                  break;
+                case 'name_asc':
+                  list = [...list]
+                    ..sort(
+                      (a, b) =>
+                          a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+                    );
+                  break;
               }
               if (list.isEmpty) {
                 return const Center(
@@ -341,7 +469,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   crossAxisCount: 2,
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
-                  mainAxisExtent: 290,
+                  mainAxisExtent: 320,
                 ),
                 itemCount: list.length,
                 itemBuilder: (_, i) => MaterialCard(
@@ -376,40 +504,6 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _Chip(this.label, this.selected, this.onTap, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.purple : AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? AppColors.purple : AppColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: selected ? Colors.white : AppColors.textSecondary,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-          ),
-        ),
-      ),
     );
   }
 }

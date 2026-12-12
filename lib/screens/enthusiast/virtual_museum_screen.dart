@@ -124,9 +124,7 @@ class _VirtualMuseumScreenState extends State<VirtualMuseumScreen> {
                     child: CircularProgressIndicator(color: AppColors.khaki),
                   );
                 }
-                final artworks = (snap.data ?? [])
-                    .where((a) => !a.isSold)
-                    .toList();
+                final artworks = snap.data ?? [];
                 if (artworks.isEmpty) {
                   return Center(
                     child: Column(
@@ -188,7 +186,7 @@ class _MuseumCard extends StatelessWidget {
               imageUrl: artwork.imageUrls.isNotEmpty
                   ? artwork.imageUrls.first
                   : '',
-              fit: BoxFit.cover,
+              fit: BoxFit.fill,
               placeholder: (_, __) => Container(color: const Color(0xFF2D1F4A)),
               errorWidget: (_, __, ___) => Container(
                 color: const Color(0xFF2D1F4A),
@@ -213,6 +211,30 @@ class _MuseumCard extends StatelessWidget {
               ),
             ),
           ),
+          if (artwork.isSold)
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text(
+                  'SOLD',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ),
           // Label
           Positioned(
             left: 10,

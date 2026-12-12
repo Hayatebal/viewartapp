@@ -306,7 +306,7 @@ class _AddArtworkScreenState extends State<AddArtworkScreen> {
                                     _existingUrls[i],
                                     width: 100,
                                     height: 100,
-                                    fit: BoxFit.cover,
+                                    fit: BoxFit.fill,
                                   ),
                                 );
                               }
@@ -316,7 +316,7 @@ class _AddArtworkScreenState extends State<AddArtworkScreen> {
                                   _newImages[i - _existingUrls.length],
                                   width: 100,
                                   height: 100,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.fill,
                                 ),
                               );
                             },

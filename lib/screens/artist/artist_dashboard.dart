@@ -63,12 +63,6 @@ class ArtistDashboard extends StatelessWidget {
                     final orders = orderSnap.data ?? [];
                     final orderLoading =
                         orderSnap.connectionState == ConnectionState.waiting;
-                    final completedOrders = orders
-                        .where((o) => o.status == 'delivered')
-                        .length;
-                    final pendingOrders = orders
-                        .where((o) => o.status == 'pending')
-                        .length;
                     return StreamBuilder<List<TransactionModel>>(
                       stream: FirestoreService.instance
                           .streamArtistTransactions(user.uid),
@@ -115,20 +109,6 @@ class ArtistDashboard extends StatelessWidget {
                                   '${orders.length}',
                                   Icons.shopping_bag_outlined,
                                   AppColors.khakiDark,
-                                  route: '/artist/orders',
-                                ),
-                                _StatCard(
-                                  'Completed',
-                                  '$completedOrders',
-                                  Icons.check_circle_outline,
-                                  AppColors.success,
-                                  route: '/artist/orders',
-                                ),
-                                _StatCard(
-                                  'Pending',
-                                  '$pendingOrders',
-                                  Icons.pending_outlined,
-                                  AppColors.warning,
                                   route: '/artist/orders',
                                 ),
                                 _StatCard(

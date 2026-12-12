@@ -101,7 +101,7 @@ class FirestoreService {
           ? artwork.status == AppConstants.artworkApproved
           : artwork.status == AppConstants.artworkApproved ||
               artwork.status == AppConstants.artworkPending;
-      final matchesAvailability = artwork.isAvailable && !artwork.isSold;
+      final matchesAvailability = artwork.isAvailable || artwork.isSold;
       final matchesCategory = category == null || artwork.category == category;
       return matchesAvailability && matchesStatus && matchesCategory;
     }).toList();
@@ -132,6 +132,11 @@ class FirestoreService {
     return doc.exists ? ArtworkModel.fromFirestore(doc) : null;
   }
 
+  Stream<ArtworkModel?> streamArtwork(String id) => _artworks
+      .doc(id)
+      .snapshots()
+      .map((doc) => doc.exists ? ArtworkModel.fromFirestore(doc) : null);
+
   Future<void> deleteArtwork(String id) => _artworks.doc(id).delete();
 
   Future<void> approveArtwork(String id) =>
@@ -147,9 +152,19 @@ class FirestoreService {
   // ART MATERIALS
   // ═══════════════════════════════════════════════════════════════════════════
   Stream<List<ArtMaterialModel>> streamMaterials({String? category}) {
-    Query<Map<String, dynamic>> q = _materials.orderBy('createdAt', descending: true);
-    if (category != null) q = q.where('category', isEqualTo: category);
-    return q.snapshots().map((s) => s.docs.map(ArtMaterialModel.fromFirestore).toList());
+    final Query<Map<String, dynamic>> query = category == null
+        ? _materials.orderBy('createdAt', descending: true)
+        : _materials.where('category', isEqualTo: category);
+
+    return query.snapshots().map((snapshot) {
+      final materials = snapshot.docs
+          .map(ArtMaterialModel.fromFirestore)
+          .toList();
+      if (category != null) {
+        materials.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      }
+      return materials;
+    });
   }
 
   Stream<List<ArtMaterialModel>> streamAllMaterials() => _materials
@@ -177,6 +192,20 @@ class FirestoreService {
       .map((s) => s.docs.map(CartItemModel.fromFirestore).toList());
 
   Future<void> addToCart(CartItemModel item) async {
+    if (item.itemType == CartItemType.artwork) {
+      final artworkDoc = await _artworks.doc(item.itemId).get();
+      if (!artworkDoc.exists) {
+        throw StateError('This artwork is no longer available.');
+      }
+      final artwork = ArtworkModel.fromFirestore(artworkDoc);
+      if (artwork.isAuction) {
+        throw StateError('Auction artworks cannot be added to the cart.');
+      }
+      if (artwork.isSold || !artwork.isAvailable) {
+        throw StateError('This artwork has already been sold.');
+      }
+    }
+
     final existing = await _cart
         .where('userId', isEqualTo: item.userId)
         .where('itemId', isEqualTo: item.itemId)
@@ -282,11 +311,39 @@ class FirestoreService {
   }
 
   Future<void> placeBid(BidModel bid) async {
-    await _bids.add(bid.toFirestore());
-    await _artworks.doc(bid.artworkId).update({
-      'currentBid': bid.amount,
-      'highestBidderId': bid.bidderId,
-      'updatedAt': Timestamp.now(),
+    final artworkRef = _artworks.doc(bid.artworkId);
+    final bidRef = _bids.doc();
+    await _db.runTransaction((transaction) async {
+      final artworkDoc = await transaction.get(artworkRef);
+      if (!artworkDoc.exists) {
+        throw StateError('This auction is no longer available.');
+      }
+
+      final artwork = ArtworkModel.fromFirestore(artworkDoc);
+      final auctionEndAt = artwork.auctionEndAt;
+      if (!artwork.isAuction ||
+          artwork.status != AppConstants.artworkApproved ||
+          artwork.isSold ||
+          !artwork.isAvailable ||
+          auctionEndAt == null ||
+          !auctionEndAt.isAfter(DateTime.now())) {
+        throw StateError('This auction has ended or is no longer available.');
+      }
+
+      final minimumBid =
+          (artwork.currentBid > 0 ? artwork.currentBid : artwork.price) + 1;
+      if (bid.amount < minimumBid) {
+        throw StateError(
+          'The minimum bid is ₱${minimumBid.toStringAsFixed(2)}.',
+        );
+      }
+
+      transaction.set(bidRef, bid.toFirestore());
+      transaction.update(artworkRef, {
+        'currentBid': bid.amount,
+        'highestBidderId': bid.bidderId,
+        'updatedAt': Timestamp.now(),
+      });
     });
   }
 
@@ -324,25 +381,95 @@ class FirestoreService {
   // ═══════════════════════════════════════════════════════════════════════════
   Future<String> placeOrder(OrderModel order) async {
     final orderRef = _orders.doc();
-    final batch = _db.batch();
+    final cartDocs = await _cart.where('userId', isEqualTo: order.buyerId).get();
+    final artworkRefs = order.items
+        .where((item) => item.itemType == 'artwork' && item.itemId.isNotEmpty)
+        .map((item) => _artworks.doc(item.itemId))
+        .toList();
 
-    batch.set(orderRef, order.toFirestore());
+    await _db.runTransaction((transaction) async {
+      final artworkDocs = await Future.wait(
+        artworkRefs.map(transaction.get),
+      );
+      for (final artworkDoc in artworkDocs) {
+        if (!artworkDoc.exists) {
+          throw StateError('An artwork in this order is no longer available.');
+        }
+        final artwork = ArtworkModel.fromFirestore(artworkDoc);
+        if (artwork.isAuction) {
+          throw StateError(
+            'Auction artworks must be checked out by the winning bidder.',
+          );
+        }
+        if (artwork.status != AppConstants.artworkApproved ||
+            artwork.isSold ||
+            !artwork.isAvailable) {
+          throw StateError('An artwork in this order is no longer available.');
+        }
+      }
 
-    for (final item in order.items) {
-      if (item.itemType == 'artwork' && item.itemId.isNotEmpty) {
-        batch.update(_artworks.doc(item.itemId), {
+      transaction.set(orderRef, order.toFirestore());
+      for (final artworkRef in artworkRefs) {
+        transaction.update(artworkRef, {
           'isAvailable': false,
+          'isSold': true,
           'updatedAt': Timestamp.now(),
         });
       }
+      for (final doc in cartDocs.docs) {
+        transaction.delete(doc.reference);
+      }
+    });
+
+    return orderRef.id;
+  }
+
+  Future<String> placeAuctionOrder(OrderModel order, String artworkId) async {
+    if (order.items.length != 1 ||
+        order.items.single.itemType != 'artwork' ||
+        order.items.single.itemId != artworkId) {
+      throw ArgumentError('An auction order must contain only its artwork.');
     }
 
-    final cartDocs = await _cart.where('userId', isEqualTo: order.buyerId).get();
-    for (final doc in cartDocs.docs) {
-      batch.delete(doc.reference);
-    }
+    final orderRef = _orders.doc();
+    final artworkRef = _artworks.doc(artworkId);
+    final cartItems = await _cart
+        .where('userId', isEqualTo: order.buyerId)
+        .where('itemId', isEqualTo: artworkId)
+        .get();
+    await _db.runTransaction((transaction) async {
+      final artworkDoc = await transaction.get(artworkRef);
+      if (!artworkDoc.exists) {
+        throw StateError('This auction artwork no longer exists.');
+      }
 
-    await batch.commit();
+      final artwork = ArtworkModel.fromFirestore(artworkDoc);
+      final auctionEndAt = artwork.auctionEndAt;
+      if (!artwork.isAuction ||
+          artwork.status != AppConstants.artworkApproved ||
+          auctionEndAt == null ||
+          auctionEndAt.isAfter(DateTime.now())) {
+        throw StateError('This auction has not ended yet.');
+      }
+      if (artwork.isSold || !artwork.isAvailable) {
+        throw StateError('This auction artwork has already been ordered.');
+      }
+      if (artwork.highestBidderId != order.buyerId ||
+          artwork.currentBid != order.items.single.unitPrice) {
+        throw StateError('Only the winning bidder can order this artwork.');
+      }
+
+      transaction.set(orderRef, order.toFirestore());
+      transaction.update(artworkRef, {
+        'isAvailable': false,
+        'isSold': true,
+        'updatedAt': Timestamp.now(),
+      });
+      for (final cartItem in cartItems.docs) {
+        transaction.delete(cartItem.reference);
+      }
+    });
+
     return orderRef.id;
   }
 

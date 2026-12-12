@@ -191,13 +191,14 @@ class _MaterialGridCard extends StatelessWidget {
       children: [
         Expanded(
           child: Stack(
+            fit: StackFit.expand,
             children: [
               CachedNetworkImage(
                 imageUrl: material.imageUrls.isNotEmpty
                     ? material.imageUrls.first
                     : '',
                 width: double.infinity,
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
                 placeholder: (_, _) => Container(color: AppColors.shimmerBase),
                 errorWidget: (_, _, _) => Container(
                   color: AppColors.surface,
@@ -495,7 +496,8 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
                               child: Image.network(
                                 _existingUrls[i],
                                 width: 104,
-                                fit: BoxFit.cover,
+                                height: 104,
+                                fit: BoxFit.fill,
                               ),
                             );
                           return ClipRRect(
@@ -503,7 +505,8 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
                             child: Image.file(
                               _newImages[i - _existingUrls.length],
                               width: 104,
-                              fit: BoxFit.cover,
+                              height: 104,
+                              fit: BoxFit.fill,
                             ),
                           );
                         },

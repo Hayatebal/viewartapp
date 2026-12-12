@@ -484,13 +484,13 @@ class _ImageThumb extends StatelessWidget {
         child: url != null
             ? Image.network(
                 url!,
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
                 errorBuilder: (_, _, _) => const Icon(
                   Icons.broken_image_outlined,
                   color: AppColors.border,
                 ),
               )
-            : Image.file(file!, fit: BoxFit.cover),
+            : Image.file(file!, fit: BoxFit.fill),
       ),
       Positioned(
         top: 4,

@@ -304,7 +304,7 @@ class _ArtworkCard extends StatelessWidget {
                 : '',
             width: 120,
             height: 120,
-            fit: BoxFit.cover,
+            fit: BoxFit.fill,
             placeholder: (_, _) => Container(
               width: 120,
               height: 120,
@@ -496,7 +496,7 @@ class _ArtworkDetailSheet extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: artwork.imageUrls.first,
                 height: 220,
-                fit: BoxFit.cover,
+                fit: BoxFit.fill,
               ),
             ),
           const SizedBox(height: 16),

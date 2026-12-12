@@ -227,7 +227,7 @@ class _CategoryArtworks extends StatelessWidget {
             crossAxisCount: 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 0.68,
+            childAspectRatio: 0.66,
           ),
           itemCount: list.length,
           itemBuilder: (_, i) => ArtworkCard(

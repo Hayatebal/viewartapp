@@ -46,7 +46,7 @@ class ArtworkCard extends StatelessWidget {
                   artwork.imageUrls.isNotEmpty
                       ? CachedNetworkImage(
                           imageUrl: artwork.imageUrls.first,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.fill,
                           placeholder: (context, url) => _shimmer(),
                           errorWidget: (context, url, error) => _placeholder(),
                         )
@@ -83,7 +83,10 @@ class ArtworkCard extends StatelessWidget {
                       ),
                     ),
 
-                  if (onAddToCart != null && !artwork.isSold)
+                  if (onAddToCart != null &&
+                      !artwork.isAuction &&
+                      artwork.isAvailable &&
+                      !artwork.isSold)
                     Positioned(
                       top: 8,
                       right: 8,

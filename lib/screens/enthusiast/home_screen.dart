@@ -38,6 +38,7 @@ class HomeScreen extends StatelessWidget {
           children: [
             // Hero banner
             Container(
+              width: double.infinity,
               height: 180,
               margin: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -57,7 +58,7 @@ class HomeScreen extends StatelessWidget {
                         opacity: 0.15,
                         child: Image.asset(
                           'assets/logo.png',
-                          fit: BoxFit.contain,
+                          fit: BoxFit.fill,
                         ),
                       ),
                     ),
@@ -130,10 +131,7 @@ class HomeScreen extends StatelessWidget {
               builder: (ctx, snap) {
                 final favorites = context.watch<FavoritesProvider>();
                 final favoriteArtworkIds = favorites.favoriteArtworkIds;
-                final artworks = (snap.data ?? [])
-                    .where((a) => !a.isSold)
-                    .take(6)
-                    .toList();
+                final artworks = (snap.data ?? []).take(6).toList();
                 if (artworks.isEmpty) {
                   if (snap.connectionState == ConnectionState.waiting)
                     return const SizedBox(
@@ -251,8 +249,8 @@ class HomeScreen extends StatelessWidget {
               builder: (ctx, snap) {
                 final favorites = context.watch<FavoritesProvider>();
                 final favoriteArtworkIds = favorites.favoriteArtworkIds;
-                final artworks = (snap.data ?? []).reversed
-                    .where((a) => !a.isSold)
+                final artworks = (snap.data ?? [])
+                    .where((artwork) => !artwork.isSold)
                     .take(6)
                     .toList();
                 if (artworks.isEmpty) return const SizedBox.shrink();
@@ -269,7 +267,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    mainAxisExtent: 340,
+                    mainAxisExtent: 260,
                   ),
                   itemCount: artworks.length,
                   itemBuilder: (_, i) => ArtworkCard(

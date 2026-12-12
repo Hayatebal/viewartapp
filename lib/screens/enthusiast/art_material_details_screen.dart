@@ -232,7 +232,7 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
                 width: double.infinity,
                 child: Image.network(
                   material.imageUrls.first,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fill,
                 ),
               )
             else

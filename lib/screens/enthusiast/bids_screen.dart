@@ -48,10 +48,8 @@ class _BidsScreenState extends State<BidsScreen>
       return status == 'active';
     }
 
-    final ended = artwork.auctionEndAt!.isBefore(DateTime.now());
-    final isWinner =
-        artwork.highestBidderId == userId ||
-        artwork.currentBid == item.bid.amount;
+    final ended = !artwork.auctionEndAt!.isAfter(DateTime.now());
+    final isWinner = artwork.highestBidderId == userId;
 
     return switch (status) {
       'active' => !ended,
@@ -361,11 +359,21 @@ class _BidCard extends StatelessWidget {
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
-                height: 40,
                 child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                  ),
                   onPressed: () => _openArtwork(context),
                   child: Text(
-                    status == 'active' ? 'View Auction' : 'View Details',
+                    status == 'active'
+                        ? 'View Auction'
+                        : status == 'won' && !artwork.isSold
+                        ? 'Complete Checkout'
+                        : 'View Details',
                   ),
                 ),
               ),

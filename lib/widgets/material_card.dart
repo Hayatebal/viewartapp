@@ -42,7 +42,7 @@ class MaterialCard extends StatelessWidget {
                   material.imageUrls.isNotEmpty
                       ? CachedNetworkImage(
                           imageUrl: material.imageUrls.first,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.fill,
                           placeholder: (context, url) => _shimmer(),
                           errorWidget: (context, url, error) => _placeholder(),
                         )

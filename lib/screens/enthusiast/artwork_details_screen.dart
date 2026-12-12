@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +24,7 @@ class ArtworkDetailsScreen extends StatefulWidget {
 class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
   int _imgIndex = 0;
   bool _busy = false;
-  double? _currentBid;
+  Timer? _auctionEndTimer;
   final TextEditingController _addressCtrl = TextEditingController();
   final TextEditingController _cityCtrl = TextEditingController();
   final TextEditingController _zipCtrl = TextEditingController();
@@ -33,10 +35,11 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     _addressCtrl.dispose();
     _cityCtrl.dispose();
     _zipCtrl.dispose();
+    _auctionEndTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _addToCart() async {
+  Future<void> _addToCart(ArtworkModel artwork) async {
     final user = context.read<AuthProvider>().userModel;
     if (user == null) return;
     setState(() => _busy = true);
@@ -49,7 +52,7 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
             backgroundColor: AppColors.success,
           ),
         );
-      await context.read<CartProvider>().addArtwork(widget.artwork);
+      await context.read<CartProvider>().addArtwork(artwork);
     } catch (e) {
       if (mounted)
         ScaffoldMessenger.of(context).showSnackBar(
@@ -66,7 +69,12 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    _currentBid = widget.artwork.currentBid;
+    final auctionEndAt = widget.artwork.auctionEndAt;
+    if (auctionEndAt != null && auctionEndAt.isAfter(DateTime.now())) {
+      _auctionEndTimer = Timer(auctionEndAt.difference(DateTime.now()), () {
+        if (mounted) setState(() {});
+      });
+    }
     FirestoreService.instance.incrementViewCount(widget.artwork.id);
   }
 
@@ -93,19 +101,24 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     }
   }
 
-  Future<void> _buyNow() async {
+  Future<void> _buyNow(
+    ArtworkModel artwork, {
+    bool auctionWinner = false,
+  }) async {
     final user = context.read<AuthProvider>().userModel;
     if (user == null) return;
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Buy Now'),
+        title: Text(auctionWinner ? 'Auction Checkout' : 'Buy Now'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Checkout ${widget.artwork.title}',
+              auctionWinner
+                  ? 'Complete your winning bid for "${artwork.title}" at ₱${artwork.currentBid.toStringAsFixed(2)}.'
+                  : 'Checkout ${artwork.title}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -175,8 +188,7 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
 
     setState(() => _busy = true);
     try {
-      final artwork = widget.artwork;
-      final subtotal = artwork.price;
+      final subtotal = auctionWinner ? artwork.currentBid : artwork.price;
       final shippingFee = 150.0;
       final order = OrderModel(
         id: '',
@@ -188,7 +200,7 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
             itemId: artwork.id,
             itemName: artwork.title,
             itemType: 'artwork',
-            unitPrice: artwork.price,
+            unitPrice: subtotal,
             quantity: 1,
             itemImageUrl: artwork.imageUrls.isNotEmpty
                 ? artwork.imageUrls.first
@@ -209,9 +221,14 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         subtotal: subtotal,
         shippingFee: shippingFee,
         total: subtotal + shippingFee,
+        notes: auctionWinner ? 'Auction winner checkout' : null,
         createdAt: DateTime.now(),
       );
-      await FirestoreService.instance.placeOrder(order);
+      if (auctionWinner) {
+        await FirestoreService.instance.placeAuctionOrder(order, artwork.id);
+      } else {
+        await FirestoreService.instance.placeOrder(order);
+      }
       await FirestoreService.instance.addNotification(
         NotificationModel(
           id: '',
@@ -259,10 +276,9 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     }
   }
 
-  Future<void> _placeBid() async {
+  Future<void> _placeBid(ArtworkModel artwork) async {
     final user = context.read<AuthProvider>().userModel;
     if (user == null) return;
-    final artwork = widget.artwork;
     final minBid =
         (artwork.currentBid > 0 ? artwork.currentBid : artwork.price) + 1;
     final ctrl = TextEditingController(text: minBid.toStringAsFixed(0));
@@ -359,7 +375,6 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
           ),
         );
       }
-      setState(() => _currentBid = value);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -382,20 +397,37 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final a = widget.artwork;
-    final isInCart = context.watch<CartProvider>().contains(a.id);
-    final isFavorited = context
-        .watch<FavoritesProvider>()
-        .favoriteArtworkIds
-        .contains(a.id);
-    final currentBid = _currentBid ?? a.currentBid;
-    final auctionEnds = a.auctionEndAt;
-    final auctionActive =
-        a.isAuction &&
-        auctionEnds != null &&
-        auctionEnds.isAfter(DateTime.now());
-    return Scaffold(
+  Widget build(BuildContext context) => StreamBuilder<ArtworkModel?>(
+    stream: FirestoreService.instance.streamArtwork(widget.artwork.id),
+    initialData: widget.artwork,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Scaffold(
+          appBar: AppBar(
+            leading: const BackToLandingLeading(),
+            title: const Text('Artwork'),
+          ),
+          body: Center(child: Text('Could not load artwork: ${snapshot.error}')),
+        );
+      }
+
+      final a = snapshot.data ?? widget.artwork;
+      final isInCart = context.watch<CartProvider>().contains(a.id);
+      final isFavorited = context
+          .watch<FavoritesProvider>()
+          .favoriteArtworkIds
+          .contains(a.id);
+      final currentBid = a.currentBid;
+      final auctionEnds = a.auctionEndAt;
+      final auctionActive =
+          a.isAuction &&
+          auctionEnds != null &&
+          auctionEnds.isAfter(DateTime.now());
+      final auctionEnded = a.isAuction && auctionEnds != null && !auctionActive;
+      final currentUserId = context.watch<AuthProvider>().userModel?.uid;
+      final isAuctionWinner =
+          auctionEnded && currentUserId == a.highestBidderId;
+      return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
@@ -412,7 +444,7 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
                     onPageChanged: (i) => setState(() => _imgIndex = i),
                     itemBuilder: (_, i) => CachedNetworkImage(
                       imageUrl: a.imageUrls[i],
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                       placeholder: (_, __) =>
                           Container(color: AppColors.shimmerBase),
                       errorWidget: (_, __, ___) => Container(
@@ -644,7 +676,9 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
                         const SizedBox(width: 12),
                         if (auctionEnds != null)
                           Text(
-                            'Ends ${auctionEnds.difference(DateTime.now()).inHours}h left',
+                            auctionActive
+                                ? 'Ends ${auctionEnds.difference(DateTime.now()).inHours}h left'
+                                : 'Auction ended',
                             style: const TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,
@@ -679,57 +713,77 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: !a.isSold
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _busy || (a.isAuction && !auctionActive)
-                            ? null
-                            : (a.isAuction ? _placeBid : _addToCart),
-                        icon: _busy
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Icon(
-                                a.isAuction
-                                    ? Icons.gavel_outlined
-                                    : (isInCart
-                                          ? Icons.check_circle_outline
-                                          : Icons.add_shopping_cart_outlined),
-                              ),
-                        label: Text(
-                          a.isAuction
-                              ? 'Place Bid'
-                              : (isInCart ? 'In Cart' : 'Add to Cart'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    if (!a.isAuction)
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.khaki,
-                            foregroundColor: Colors.black,
+        bottomNavigationBar: a.isAvailable &&
+                !a.isSold &&
+                (!a.isAuction || auctionActive || isAuctionWinner)
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      if (!a.isAuction || auctionActive)
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: _busy
+                                ? null
+                                : a.isAuction
+                                ? () => _placeBid(a)
+                                : () => _addToCart(a),
+                            icon: _busy
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : Icon(
+                                    a.isAuction
+                                        ? Icons.gavel_outlined
+                                        : (isInCart
+                                              ? Icons.check_circle_outline
+                                              : Icons.add_shopping_cart_outlined),
+                                  ),
+                            label: Text(
+                              a.isAuction
+                                  ? 'Place Bid'
+                                  : (isInCart ? 'In Cart' : 'Add to Cart'),
+                            ),
                           ),
-                          onPressed: _busy ? null : _buyNow,
-                          child: const Text('Buy Now'),
                         ),
-                      ),
-                  ],
+                      if (!a.isAuction) ...[
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.khaki,
+                              foregroundColor: Colors.black,
+                            ),
+                            onPressed: _busy ? null : () => _buyNow(a),
+                            child: const Text('Buy Now'),
+                          ),
+                        ),
+                      ],
+                      if (isAuctionWinner)
+                        Expanded(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.khaki,
+                              foregroundColor: Colors.black,
+                            ),
+                            onPressed: _busy
+                                ? null
+                                : () => _buyNow(a, auctionWinner: true),
+                            child: const Text('Checkout Winning Bid'),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            )
-          : null,
-    );
-  }
+              )
+            : null,
+      );
+    },
+  );
 }

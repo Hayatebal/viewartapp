@@ -37,6 +37,12 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> addArtwork(ArtworkModel a) async {
+    if (a.isAuction) {
+      throw StateError('Auction artworks cannot be added to the cart.');
+    }
+    if (a.isSold || !a.isAvailable) {
+      throw StateError('This artwork has already been sold.');
+    }
     if (_userId == null) return;
     await _fs.addToCart(CartItemModel(
       id: '',
