@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../models/user_model.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
@@ -184,8 +185,9 @@ class _UserCard extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
-              if (formKey.currentState!.validate())
+              if (formKey.currentState!.validate()) {
                 Navigator.pop(context, true);
+              }
             },
             child: const Text('Save'),
           ),
@@ -296,7 +298,7 @@ class _UserCard extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       leading: CircleAvatar(
         radius: 24,
-        backgroundColor: _roleColor.withOpacity(0.12),
+        backgroundColor: _roleColor.withValues(alpha: 0.12),
         backgroundImage: user.photoUrl != null
             ? NetworkImage(user.photoUrl!)
             : null,
@@ -324,7 +326,7 @@ class _UserCard extends StatelessWidget {
               margin: const EdgeInsets.only(left: 6),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.error.withOpacity(0.1),
+                color: AppColors.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Text(
@@ -346,7 +348,7 @@ class _UserCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             decoration: BoxDecoration(
-              color: _roleColor.withOpacity(0.12),
+              color: _roleColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
@@ -504,8 +506,17 @@ class _UserProfileSheet extends StatelessWidget {
           _Row('Role', _cap(user.role)),
           _Row('Phone', user.phone ?? 'Not provided'),
           _Row('Address', user.address ?? 'Not provided'),
+          _Row(
+            'Bio',
+            user.bio?.trim().isNotEmpty == true
+                ? user.bio!.trim()
+                : 'Not provided',
+          ),
+          _Row(
+            'Member Since',
+            DateFormat('MMMM d, yyyy').format(user.createdAt),
+          ),
           _Row('Status', user.isActive ? 'Active' : 'Disabled'),
-          if (user.bio?.isNotEmpty ?? false) _Row('Bio', user.bio!),
           if (user.role == 'artist') ...[
             if (user.artistStatement != null)
               _Row('Statement', user.artistStatement!),

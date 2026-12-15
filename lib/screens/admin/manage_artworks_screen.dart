@@ -90,10 +90,11 @@ class _ManageArtworksScreenState extends State<ManageArtworksScreen>
             child: StreamBuilder<List<ArtworkModel>>(
               stream: FirestoreService.instance.streamAllArtworks(),
               builder: (ctx, snap) {
-                if (snap.connectionState == ConnectionState.waiting)
+                if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 var all = snap.data ?? [];
-                if (_search.isNotEmpty)
+                if (_search.isNotEmpty) {
                   all = all
                       .where(
                         (a) =>
@@ -101,8 +102,10 @@ class _ManageArtworksScreenState extends State<ManageArtworksScreen>
                             a.artistName.toLowerCase().contains(_search),
                       )
                       .toList();
-                if (_category != null)
+                }
+                if (_category != null) {
                   all = all.where((a) => a.category == _category).toList();
+                }
                 return TabBarView(
                   controller: _tab,
                   children: [
@@ -196,13 +199,14 @@ class _ArtworkCard extends StatelessWidget {
         createdAt: DateTime.now(),
       ),
     );
-    if (context.mounted)
+    if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Artwork approved'),
           backgroundColor: AppColors.success,
         ),
       );
+    }
   }
 
   Future<void> _reject(BuildContext context) async {
@@ -246,13 +250,14 @@ class _ArtworkCard extends StatelessWidget {
           createdAt: DateTime.now(),
         ),
       );
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Artwork rejected'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     }
   }
 
@@ -277,13 +282,14 @@ class _ArtworkCard extends StatelessWidget {
     );
     if (ok == true) {
       await FirestoreService.instance.deleteArtwork(artwork.id);
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Artwork deleted'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     }
   }
 
@@ -340,7 +346,7 @@ class _ArtworkCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: _statusColor.withValues(alpha: 25),
+                        color: _statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(

@@ -63,8 +63,9 @@ class _AddArtworkScreenState extends State<AddArtworkScreen> {
 
   Future<void> _pickImages() async {
     final picked = await ImagePicker().pickMultiImage(imageQuality: 85);
-    if (picked.isNotEmpty)
+    if (picked.isNotEmpty) {
       setState(() => _newImages = picked.map((x) => File(x.path)).toList());
+    }
   }
 
   Future<void> _submit() async {
@@ -395,8 +396,9 @@ class _AddArtworkScreenState extends State<AddArtworkScreen> {
                         firstDate: DateTime.now().add(const Duration(days: 1)),
                         lastDate: DateTime.now().add(const Duration(days: 90)),
                       );
-                      if (picked != null)
+                      if (picked != null) {
                         setState(() => _auctionEndsAt = picked);
+                      }
                     },
                     child: InputDecorator(
                       decoration: const InputDecoration(

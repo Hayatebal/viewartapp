@@ -51,8 +51,9 @@ class MyPurchasesScreen extends StatelessWidget {
             if (match != null) {
               indexUrl = errStr.substring(match.start, match.end);
               // strip trailing ')' if present
-              if (indexUrl.endsWith(')'))
+              if (indexUrl.endsWith(')')) {
                 indexUrl = indexUrl.substring(0, indexUrl.length - 1);
+              }
             }
 
             return Center(
@@ -92,10 +93,11 @@ class MyPurchasesScreen extends StatelessWidget {
                             mode: LaunchMode.externalApplication,
                           );
                         } else {
-                          if (context.mounted)
+                          if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Cannot open link')),
                             );
+                          }
                         }
                       },
                       icon: const Icon(Icons.open_in_new),
@@ -119,8 +121,9 @@ class MyPurchasesScreen extends StatelessWidget {
               ),
             );
           }
-          if (snap.connectionState == ConnectionState.waiting)
+          if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
           final orders = snap.data ?? [];
           if (orders.isEmpty) {
             return const Center(
@@ -152,7 +155,7 @@ class MyPurchasesScreen extends StatelessWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: orders.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) => _PurchaseCard(order: orders[i]),
           );
         },
@@ -217,9 +220,9 @@ class _PurchaseCard extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: _sc.withOpacity(0.1),
+                  color: _sc.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _sc.withOpacity(0.4)),
+                  border: Border.all(color: _sc.withValues(alpha: 0.4)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -255,7 +258,7 @@ class _PurchaseCard extends StatelessWidget {
                     height: 10,
                     margin: const EdgeInsets.only(right: 8, top: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.purple.withOpacity(0.4),
+                      color: AppColors.purple.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -347,21 +350,23 @@ class _PurchaseCard extends StatelessWidget {
                       order.id,
                       'delivered',
                     );
-                    if (context.mounted)
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Order confirmed as delivered'),
                           backgroundColor: AppColors.success,
                         ),
                       );
+                    }
                   } catch (e) {
-                    if (context.mounted)
+                    if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Failed to confirm delivery: $e'),
                           backgroundColor: AppColors.error,
                         ),
                       );
+                    }
                   }
                 },
                 icon: const Icon(Icons.check_circle_outline),
@@ -382,10 +387,11 @@ class _PurchaseCard extends StatelessWidget {
                           onLayout: (format) async => pdf.save(),
                         );
                       } catch (e) {
-                        if (context.mounted)
+                        if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Print failed: $e')),
                           );
+                        }
                       }
                     },
                     icon: const Icon(Icons.print, size: 16),
@@ -402,10 +408,11 @@ class _PurchaseCard extends StatelessWidget {
                           filename: 'receipt_${order.id.substring(0, 8)}.pdf',
                         );
                       } catch (e) {
-                        if (context.mounted)
+                        if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Save failed: $e')),
                           );
+                        }
                       }
                     },
                     icon: const Icon(Icons.save_alt, size: 16),
@@ -501,7 +508,12 @@ Future<pw.Document> _buildReceiptPdf(OrderModel order) async {
         _sectionHeader('ORDER DETAILS'),
         _orderDetailsTable(sellerGroups),
         pw.SizedBox(height: 12),
-        _paymentSummary(order.subtotal, order.shippingFee, order.total),
+        _paymentSummary(
+          order.subtotal,
+          order.platformFee,
+          order.shippingFee,
+          order.total,
+        ),
         pw.SizedBox(height: 10),
         _sectionHeader('PAYMENT INFORMATION'),
         _infoGrid([
@@ -757,7 +769,7 @@ pw.Widget _orderDetailsTable(List<Map<String, dynamic>> groups) {
     }
   }
 
-  return pw.Table.fromTextArray(
+  return pw.TableHelper.fromTextArray(
     headers: headers,
     data: data,
     headerStyle: const pw.TextStyle(
@@ -797,10 +809,17 @@ pw.Widget _orderDetailsTable(List<Map<String, dynamic>> groups) {
   );
 }
 
-pw.Widget _paymentSummary(double subtotal, double shippingFee, double total) {
+pw.Widget _paymentSummary(
+  double subtotal,
+  double platformFee,
+  double shippingFee,
+  double total,
+) {
   return pw.Column(
     children: [
       _summaryRow('Subtotal', _formatCurrency(subtotal)),
+      if (platformFee > 0)
+        _summaryRow('Platform Fee', _formatCurrency(platformFee)),
       if (shippingFee > 0)
         _summaryRow('Shipping Fee', _formatCurrency(shippingFee)),
       pw.Divider(color: PdfColors.grey400),

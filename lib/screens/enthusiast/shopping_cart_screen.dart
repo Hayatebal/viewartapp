@@ -99,14 +99,16 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
 
     setState(() => _checkingOut = true);
     final user = context.read<AuthProvider>().userModel!;
     final cart = context.read<CartProvider>();
     try {
       final subtotal = items.fold<double>(0, (s, c) => s + c.subtotal);
-      final shippingFee = 150.0;
+      final shippingFee = double.parse(
+        (subtotal * AppConstants.shippingFeeRate).toStringAsFixed(2),
+      );
       final platformFee = double.parse(
         (subtotal * AppConstants.platformFeeRate).toStringAsFixed(2),
       );
@@ -139,6 +141,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         paymentMethod: _payMethod,
         status: 'pending',
         subtotal: subtotal,
+        platformFee: platformFee,
         shippingFee: shippingFee,
         total: subtotal + shippingFee + platformFee,
         createdAt: DateTime.now(),
@@ -158,13 +161,14 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
         Navigator.pushNamed(context, '/purchases');
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _checkingOut = false);
     }
@@ -208,7 +212,20 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
             ),
         ],
       ),
-      body: items.isEmpty
+      body: cart.isLoading && items.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : cart.loadError != null && items.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Could not load your cart.\n${cart.loadError}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.error),
+                ),
+              ),
+            )
+          : items.isEmpty
           ? const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -240,7 +257,7 @@ class _ShoppingCartScreenState extends State<ShoppingCartScreen> {
                   child: ListView.separated(
                     padding: const EdgeInsets.all(16),
                     itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (_, i) => _CartTile(
                       item: items[i],
                       onRemove: () => cart.remove(items[i].id),
@@ -284,7 +301,7 @@ class _CartTile extends StatelessWidget {
               width: 72,
               height: 72,
               fit: BoxFit.fill,
-              errorWidget: (_, __, ___) => Container(
+              errorWidget: (_, _, _) => Container(
                 width: 72,
                 height: 72,
                 color: AppColors.surface,
@@ -389,7 +406,9 @@ class _OrderSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtotal = items.fold<double>(0, (s, i) => s + i.subtotal);
-    final shipping = 150.0;
+    final shipping = double.parse(
+      (subtotal * AppConstants.shippingFeeRate).toStringAsFixed(2),
+    );
     final platformFee = double.parse(
       (subtotal * AppConstants.platformFeeRate).toStringAsFixed(2),
     );

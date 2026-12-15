@@ -63,9 +63,9 @@ class CartItemModel {
     };
   }
 
-  CartItemModel copyWith({int? quantity, String? artistId}) {
+  CartItemModel copyWith({String? id, int? quantity, String? artistId}) {
     return CartItemModel(
-      id: id,
+      id: id ?? this.id,
       userId: userId,
       itemId: itemId,
       itemType: itemType,

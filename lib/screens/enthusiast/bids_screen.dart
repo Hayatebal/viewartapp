@@ -281,9 +281,9 @@ class _BidCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
+                    color: statusColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: statusColor.withOpacity(0.4)),
+                    border: Border.all(color: statusColor.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -387,8 +387,9 @@ class _BidCard extends StatelessWidget {
   String _timeLeft(DateTime endsAt) {
     final diff = endsAt.difference(DateTime.now());
     if (diff.inDays > 0) return '${diff.inDays}d ${diff.inHours % 24}h left';
-    if (diff.inHours > 0)
+    if (diff.inHours > 0) {
       return '${diff.inHours}h ${diff.inMinutes % 60}m left';
+    }
     return '${diff.inMinutes}m left';
   }
 

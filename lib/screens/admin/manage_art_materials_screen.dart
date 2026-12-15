@@ -70,10 +70,11 @@ class _ManageArtMaterialsScreenState extends State<ManageArtMaterialsScreen> {
             child: StreamBuilder<List<ArtMaterialModel>>(
               stream: FirestoreService.instance.streamAllMaterials(),
               builder: (ctx, snap) {
-                if (snap.connectionState == ConnectionState.waiting)
+                if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 var list = snap.data ?? [];
-                if (_search.isNotEmpty)
+                if (_search.isNotEmpty) {
                   list = list
                       .where(
                         (m) =>
@@ -81,8 +82,10 @@ class _ManageArtMaterialsScreenState extends State<ManageArtMaterialsScreen> {
                             m.brand.toLowerCase().contains(_search),
                       )
                       .toList();
-                if (_category != null)
+                }
+                if (_category != null) {
                   list = list.where((m) => m.category == _category).toList();
+                }
                 if (list.isEmpty) {
                   return const Center(
                     child: Column(
@@ -161,13 +164,14 @@ class _ManageArtMaterialsScreenState extends State<ManageArtMaterialsScreen> {
     );
     if (ok == true) {
       await FirestoreService.instance.deleteMaterial(m.id);
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Material deleted'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     }
   }
 }
@@ -356,8 +360,9 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
 
   Future<void> _pickImages() async {
     final picked = await ImagePicker().pickMultiImage(imageQuality: 80);
-    if (picked.isNotEmpty)
+    if (picked.isNotEmpty) {
       setState(() => _newImages = picked.map((x) => File(x.path)).toList());
+    }
   }
 
   Future<void> _save() async {
@@ -411,13 +416,14 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
         );
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -463,7 +469,7 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
                 decoration: BoxDecoration(
                   color: AppColors.purpleSurface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.purple.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.purple.withValues(alpha: 0.3)),
                 ),
                 child: _newImages.isEmpty && _existingUrls.isEmpty
                     ? const Column(
@@ -490,7 +496,7 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
                         itemCount: _newImages.length + _existingUrls.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 6),
                         itemBuilder: (_, i) {
-                          if (i < _existingUrls.length)
+                          if (i < _existingUrls.length) {
                             return ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: Image.network(
@@ -500,6 +506,7 @@ class _MaterialFormSheetState extends State<_MaterialFormSheet> {
                                 fit: BoxFit.fill,
                               ),
                             );
+                          }
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.file(

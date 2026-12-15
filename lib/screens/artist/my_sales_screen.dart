@@ -29,8 +29,9 @@ class MySalesScreen extends StatelessWidget {
               ),
             );
           }
-          if (snap.connectionState == ConnectionState.waiting)
+          if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
           final txs = snap.data ?? [];
           final total = txs.fold<double>(0, (s, t) => s + t.netAmount);
           return Column(
@@ -116,7 +117,7 @@ class MySalesScreen extends StatelessWidget {
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: txs.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) {
                           final t = txs[i];
                           return Card(
@@ -125,6 +126,7 @@ class MySalesScreen extends StatelessWidget {
                             ),
                             elevation: 1,
                             child: ListTile(
+                              onTap: () => _showSaleDetails(context, t),
                               leading: Container(
                                 width: 44,
                                 height: 44,
@@ -198,4 +200,37 @@ class MySalesScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _showSaleDetails(
+  BuildContext context,
+  TransactionModel sale,
+) async {
+  await showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(sale.itemName),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Buyer: ${sale.buyerName}'),
+          const SizedBox(height: 8),
+          Text('Order ID: ${sale.orderId}'),
+          Text('Payment: ${sale.paymentMethod}'),
+          Text('Date: ${DateFormat('MMM d, yyyy').format(sale.createdAt)}'),
+          const Divider(height: 24),
+          Text('Sale amount: ₱${sale.amount.toStringAsFixed(2)}'),
+          Text('Platform fee: ₱${sale.platformFee.toStringAsFixed(2)}'),
+          Text('Net to you: ₱${sale.netAmount.toStringAsFixed(2)}'),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
 }

@@ -122,7 +122,7 @@ class _ArtistOrdersScreenState extends State<ArtistOrdersScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: orders.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, i) => _OrderCard(order: orders[i]),
                 );
               },
@@ -178,9 +178,9 @@ class _OrderCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: _sc.withOpacity(0.1),
+                  color: _sc.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _sc.withOpacity(0.4)),
+                  border: Border.all(color: _sc.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   order.status.toUpperCase(),

@@ -66,8 +66,9 @@ class AdminDrawer extends StatelessWidget {
         isActive: currentRoute == '/profile',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/profile')
+          if (currentRoute != '/profile') {
             Navigator.pushNamed(context, '/profile');
+          }
         },
       ),
     );
@@ -78,8 +79,9 @@ class AdminDrawer extends StatelessWidget {
         isActive: currentRoute == '/settings',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/settings')
+          if (currentRoute != '/settings') {
             Navigator.pushNamed(context, '/settings');
+          }
         },
       ),
     );
@@ -232,8 +234,9 @@ class ArtistDrawer extends StatelessWidget {
         isActive: currentRoute == '/profile',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/profile')
+          if (currentRoute != '/profile') {
             Navigator.pushNamed(context, '/profile');
+          }
         },
       ),
     );
@@ -244,8 +247,9 @@ class ArtistDrawer extends StatelessWidget {
         isActive: currentRoute == '/settings',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/settings')
+          if (currentRoute != '/settings') {
             Navigator.pushNamed(context, '/settings');
+          }
         },
       ),
     );
@@ -371,8 +375,9 @@ class EnthusiastDrawer extends StatelessWidget {
         isActive: currentRoute == '/profile',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/profile')
+          if (currentRoute != '/profile') {
             Navigator.pushNamed(context, '/profile');
+          }
         },
       ),
     );
@@ -383,8 +388,9 @@ class EnthusiastDrawer extends StatelessWidget {
         isActive: currentRoute == '/settings',
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != '/settings')
+          if (currentRoute != '/settings') {
             Navigator.pushNamed(context, '/settings');
+          }
         },
       ),
     );
@@ -694,8 +700,9 @@ List<Widget> _buildDrawerItems(
         isActive: currentRoute == item.route,
         onTap: () {
           Navigator.pop(context);
-          if (currentRoute != item.route)
+          if (currentRoute != item.route) {
             Navigator.pushNamed(context, item.route);
+          }
         },
         badgeCount: item.route == '/cart'
             ? cartCount

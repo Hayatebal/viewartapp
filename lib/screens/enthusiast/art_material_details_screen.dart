@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/constants.dart';
 import '../../widgets/app_drawer.dart';
 import '../../widgets/cart_icon_button.dart';
 
@@ -146,7 +147,12 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
     try {
       final material = widget.material;
       final subtotal = material.price;
-      const shippingFee = 150.0;
+      final shippingFee = double.parse(
+        (subtotal * AppConstants.shippingFeeRate).toStringAsFixed(2),
+      );
+      final platformFee = double.parse(
+        (subtotal * AppConstants.platformFeeRate).toStringAsFixed(2),
+      );
       final order = OrderModel(
         id: '',
         buyerId: user.uid,
@@ -175,8 +181,9 @@ class _ArtMaterialDetailsScreenState extends State<ArtMaterialDetailsScreen> {
         paymentMethod: _payMethod,
         status: 'pending',
         subtotal: subtotal,
+        platformFee: platformFee,
         shippingFee: shippingFee,
-        total: subtotal + shippingFee,
+        total: subtotal + platformFee + shippingFee,
         createdAt: DateTime.now(),
       );
       await FirestoreService.instance.placeOrder(order);

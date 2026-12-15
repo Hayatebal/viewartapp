@@ -70,8 +70,9 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen>
             child: StreamBuilder<List<OrderModel>>(
               stream: FirestoreService.instance.streamAllOrders(),
               builder: (ctx, snap) {
-                if (snap.connectionState == ConnectionState.waiting)
+                if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 var all = snap.data ?? [];
                 if (_search.isNotEmpty) {
                   all = all
@@ -306,13 +307,14 @@ class _OrderCard extends StatelessWidget {
         }
       }
 
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Order status updated'),
             backgroundColor: AppColors.success,
           ),
         );
+      }
     }
   }
 

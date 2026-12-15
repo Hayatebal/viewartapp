@@ -99,7 +99,7 @@ class _CategoriesGrid extends StatelessWidget {
               Text(
                 '${categories.length} categories · Artworks & Materials',
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.6),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontSize: 13,
                 ),
               ),
@@ -126,9 +126,9 @@ class _CategoriesGrid extends StatelessWidget {
                 onTap: () => onSelect(cat),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.08),
+                    color: color.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: color.withOpacity(0.25)),
+                    border: Border.all(color: color.withValues(alpha: 0.25)),
                   ),
                   child: Stack(
                     children: [
@@ -138,7 +138,7 @@ class _CategoriesGrid extends StatelessWidget {
                         child: Icon(
                           icon,
                           size: 70,
-                          color: color.withOpacity(0.08),
+                          color: color.withValues(alpha: 0.08),
                         ),
                       ),
                       Padding(
@@ -150,7 +150,7 @@ class _CategoriesGrid extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: color.withOpacity(0.15),
+                                color: color.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(icon, color: color, size: 22),
@@ -203,8 +203,9 @@ class _CategoryArtworks extends StatelessWidget {
         category: category,
       ),
       builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting)
+        if (snap.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
+        }
         final list = snap.data ?? [];
         if (list.isEmpty) {
           return const Center(

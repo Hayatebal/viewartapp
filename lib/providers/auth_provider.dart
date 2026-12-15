@@ -112,16 +112,10 @@ class AuthProvider extends ChangeNotifier {
   }
 
 Future<void> logout() async {
-  print("Provider: logout() called");
-
   await _svc.logout();
-
-  print("Provider: Firebase signed out");
 
   _user = null;
   _status = AuthStatus.unauthenticated;
-
-  print("Provider: notifyListeners()");
 
   notifyListeners();
 }

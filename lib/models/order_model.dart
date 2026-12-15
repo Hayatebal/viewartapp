@@ -105,6 +105,7 @@ class OrderModel {
   final AddressModel shippingAddress;
   final String paymentMethod;
   final double subtotal;
+  final double platformFee;
   final double shippingFee;
   final double total;
   final String status; // pending | processing | shipped | delivered | cancelled
@@ -123,6 +124,7 @@ class OrderModel {
     required this.shippingAddress,
     required this.paymentMethod,
     required this.subtotal,
+    this.platformFee = 0,
     this.shippingFee = 0,
     required this.total,
     this.status = 'pending',
@@ -147,6 +149,7 @@ class OrderModel {
           AddressModel.fromMap(data['shippingAddress'] as Map<String, dynamic>? ?? {}),
       paymentMethod: data['paymentMethod'] ?? '',
       subtotal: (data['subtotal'] ?? 0).toDouble(),
+      platformFee: (data['platformFee'] ?? 0).toDouble(),
       shippingFee: (data['shippingFee'] ?? 0).toDouble(),
       total: (data['total'] ?? 0).toDouble(),
       status: data['status'] ?? 'pending',
@@ -167,6 +170,7 @@ class OrderModel {
       'shippingAddress': shippingAddress.toMap(),
       'paymentMethod': paymentMethod,
       'subtotal': subtotal,
+      'platformFee': platformFee,
       'shippingFee': shippingFee,
       'total': total,
       'status': status,
@@ -192,6 +196,7 @@ class OrderModel {
       shippingAddress: shippingAddress,
       paymentMethod: paymentMethod,
       subtotal: subtotal,
+      platformFee: platformFee,
       shippingFee: shippingFee,
       total: total,
       status: status ?? this.status,

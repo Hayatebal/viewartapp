@@ -12,20 +12,37 @@ class CartProvider extends ChangeNotifier {
   List<CartItemModel> _items = [];
   StreamSubscription<List<CartItemModel>>? _sub;
   String? _userId;
+  bool _isLoading = false;
+  Object? _loadError;
 
   List<CartItemModel> get items => _items;
   int get itemCount => _items.fold(0, (s, i) => s + i.quantity);
   double get total => _items.fold(0.0, (s, i) => s + i.subtotal);
   bool get isEmpty => _items.isEmpty;
+  bool get isLoading => _isLoading;
+  Object? get loadError => _loadError;
 
   void init(String userId) {
     if (_userId == userId) return;
     _userId = userId;
+    _items = [];
+    _isLoading = true;
+    _loadError = null;
     _sub?.cancel();
-    _sub = _fs.streamCart(userId).listen((items) {
-      _items = items;
-      notifyListeners();
-    });
+    notifyListeners();
+    _sub = _fs.streamCart(userId).listen(
+      (items) {
+        _items = items;
+        _isLoading = false;
+        _loadError = null;
+        notifyListeners();
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _isLoading = false;
+        _loadError = error;
+        notifyListeners();
+      },
+    );
   }
 
   void reset() {
@@ -33,6 +50,8 @@ class CartProvider extends ChangeNotifier {
     _sub = null;
     _userId = null;
     _items = [];
+    _isLoading = false;
+    _loadError = null;
     notifyListeners();
   }
 
@@ -43,10 +62,13 @@ class CartProvider extends ChangeNotifier {
     if (a.isSold || !a.isAvailable) {
       throw StateError('This artwork has already been sold.');
     }
-    if (_userId == null) return;
-    await _fs.addToCart(CartItemModel(
+    final userId = _userId;
+    if (userId == null) {
+      throw StateError('Your cart is still loading. Please try again.');
+    }
+    final savedItem = await _fs.addToCart(CartItemModel(
       id: '',
-      userId: _userId!,
+      userId: userId,
       itemId: a.id,
       itemType: CartItemType.artwork,
       itemName: a.title,
@@ -56,14 +78,17 @@ class CartProvider extends ChangeNotifier {
       artistId: a.artistId,
       addedAt: DateTime.now(),
     ));
-    // Firestore stream will update local cart items after the change
+    _upsertItem(savedItem);
   }
 
   Future<void> addMaterial(ArtMaterialModel m, {int qty = 1}) async {
-    if (_userId == null) return;
-    await _fs.addToCart(CartItemModel(
+    final userId = _userId;
+    if (userId == null) {
+      throw StateError('Your cart is still loading. Please try again.');
+    }
+    final savedItem = await _fs.addToCart(CartItemModel(
       id: '',
-      userId: _userId!,
+      userId: userId,
       itemId: m.id,
       itemType: CartItemType.material,
       itemName: m.name,
@@ -72,6 +97,21 @@ class CartProvider extends ChangeNotifier {
       quantity: qty,
       addedAt: DateTime.now(),
     ));
+    _upsertItem(savedItem);
+  }
+
+  void _upsertItem(CartItemModel item) {
+    final index = _items.indexWhere((existing) => existing.id == item.id);
+    if (index == -1) {
+      _items = [..._items, item]
+        ..sort((a, b) => a.addedAt.compareTo(b.addedAt));
+    } else {
+      _items = [
+        for (var i = 0; i < _items.length; i++)
+          if (i == index) item else _items[i],
+      ];
+    }
+    notifyListeners();
   }
 
   Future<void> updateQty(String cartItemId, int qty) async {

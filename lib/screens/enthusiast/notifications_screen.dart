@@ -102,7 +102,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             )
           : ListView.separated(
               itemCount: notifications.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final n = notifications[i];
                 return Dismissible(
@@ -151,7 +151,7 @@ class _NotifTile extends StatelessWidget {
     child: Container(
       color: data.isRead
           ? null
-          : _notificationColor(data.type).withOpacity(0.04),
+          : _notificationColor(data.type).withValues(alpha: 0.04),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +160,7 @@ class _NotifTile extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: _notificationColor(data.type).withOpacity(0.12),
+              color: _notificationColor(data.type).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -252,9 +252,8 @@ class _PopupMenuRow extends StatelessWidget {
   const _PopupMenuRow({
     required this.icon,
     required this.label,
-    this.iconColor = Colors.black54,
-    this.textColor = Colors.black87,
-  });
+  }) : iconColor = Colors.black54,
+       textColor = Colors.black87;
 
   @override
   Widget build(BuildContext context) {

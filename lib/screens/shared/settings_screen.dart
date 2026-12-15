@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../models/user_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/app_drawer.dart';
@@ -97,9 +96,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: const Text('Privacy Policy'),
       content: const SingleChildScrollView(
         child: Text(
-          'VieWArt Privacy Policy\n\n'
+          'ViewArt Privacy Policy\n\n'
           'Last updated: 2025\n\n'
-          'VieWArt collects and uses personal information to facilitate art transactions between artists and enthusiasts on our platform.\n\n'
+          'ViewArt collects and uses personal information to facilitate art transactions between artists and enthusiasts on our platform.\n\n'
           'Information We Collect:\n'
           '• Account details (name, email, phone)\n'
           '• Profile photos stored on Cloudinary\n'
@@ -111,7 +110,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           '• To communicate about your account\n\n'
           'Data Security:\n'
           'We use Firebase and industry-standard encryption to protect your data.\n\n'
-          'Contact us at: support@viewart.ph',
+          'Contact us at: customer-relations@viewart.ph',
         ),
       ),
       actions: [
@@ -129,19 +128,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       title: const Text('Terms and Conditions'),
       content: const SingleChildScrollView(
         child: Text(
-          'VieWArt Terms and Conditions\n\n'
-          'By using VieWArt, you agree to:\n\n'
+          'ViewArt Terms and Conditions\n\n'
+          'By using ViewArt, you agree to:\n\n'
           '1. Account Responsibilities\n'
           'You are responsible for maintaining the security of your account. All activities under your account are your responsibility.\n\n'
           '2. Artwork Listings\n'
           'Artists must own the rights to all artworks they list. Plagiarism or copyright infringement will result in account termination.\n\n'
           '3. Transactions\n'
-          'VieWArt charges a platform fee on all transactions. Orders placed are binding.\n\n'
+          'ViewArt charges a platform fee on all transactions. Orders placed are binding.\n\n'
           '4. Prohibited Content\n'
           'No offensive, illegal, or inappropriate content is allowed.\n\n'
           '5. Dispute Resolution\n'
-          'Contact our support team for order disputes. VieWArt decision is final.\n\n'
-          'For questions: support@viewart.ph',
+          'Contact our support team for order disputes. ViewArt decision is final.\n\n'
+          'For questions: customer-relations@viewart.ph',
         ),
       ),
       actions: [
@@ -220,8 +219,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
-    if (user == null)
+    if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(
         leading: const BackToLandingLeading(),

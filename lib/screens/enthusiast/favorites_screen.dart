@@ -125,9 +125,9 @@ class _FavoriteCard extends StatelessWidget {
                           ? artwork.imageUrls.first
                           : '',
                       fit: BoxFit.fill,
-                      placeholder: (_, __) =>
+                      placeholder: (_, _) =>
                           Container(color: AppColors.shimmerBase),
-                      errorWidget: (_, __, ___) => Container(
+                      errorWidget: (_, _, _) => Container(
                         color: AppColors.surface,
                         child: const Icon(
                           Icons.image_outlined,

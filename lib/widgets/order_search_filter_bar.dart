@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../utils/app_colors.dart';
+import '../utils/compact_date_range_picker.dart';
 
 class OrderSearchFilterBar extends StatelessWidget {
   final DateTimeRange? dateRange;
@@ -18,79 +19,12 @@ class OrderSearchFilterBar extends StatelessWidget {
   Future<void> _selectDateRange(BuildContext context) async {
     final today = DateTime.now();
     final lastDate = DateTime(today.year, today.month, today.day);
-    var start = dateRange?.start;
-    var end = dateRange?.end;
-
-    final selectedRange = await showDialog<DateTimeRange>(
+    final selectedRange = await showCompactDateRangePicker(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Filter orders by date'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    firstDate: DateTime(2000),
-                    lastDate: lastDate,
-                    initialDate: start ?? end ?? lastDate,
-                    helpText: 'Select start date',
-                  );
-                  if (picked == null) return;
-                  setDialogState(() {
-                    start = picked;
-                    if (end == null || end!.isBefore(picked)) end = picked;
-                  });
-                },
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: Text(
-                  start == null
-                      ? 'Start date'
-                      : 'Start: ${DateFormat.yMMMd().format(start!)}',
-                ),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    firstDate: start ?? DateTime(2000),
-                    lastDate: lastDate,
-                    initialDate: end ?? start ?? lastDate,
-                    helpText: 'Select end date',
-                  );
-                  if (picked == null) return;
-                  setDialogState(() => end = picked);
-                },
-                icon: const Icon(Icons.event_outlined),
-                label: Text(
-                  end == null
-                      ? 'End date'
-                      : 'End: ${DateFormat.yMMMd().format(end!)}',
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: start == null || end == null
-                  ? null
-                  : () => Navigator.pop(
-                      dialogContext,
-                      DateTimeRange(start: start!, end: end!),
-                    ),
-              child: const Text('Apply'),
-            ),
-          ],
-        ),
-      ),
+      title: 'Filter orders by date',
+      firstDate: DateTime(2000),
+      lastDate: lastDate,
+      initialDateRange: dateRange,
     );
     if (selectedRange != null) onDateRangeChanged(selectedRange);
   }

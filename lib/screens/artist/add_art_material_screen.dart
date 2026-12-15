@@ -373,8 +373,9 @@ class _AddArtMaterialScreenState extends State<AddArtMaterialScreen> {
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return 'Required';
-                        if (int.tryParse(v.trim()) == null)
+                        if (int.tryParse(v.trim()) == null) {
                           return 'Whole number';
+                        }
                         return null;
                       },
                     ),

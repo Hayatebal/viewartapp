@@ -106,7 +106,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   Text(
                     'Check our FAQs or send us a message',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 13,
                     ),
                   ),
@@ -170,7 +170,7 @@ class _HelpScreenState extends State<HelpScreen> {
                 decoration: BoxDecoration(
                   color: AppColors.successLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.success.withOpacity(0.4)),
+                  border: Border.all(color: AppColors.success.withValues(alpha: 0.4)),
                 ),
                 child: const Row(
                   children: [
@@ -202,8 +202,9 @@ class _HelpScreenState extends State<HelpScreen> {
                     height: 48,
                     child: ElevatedButton.icon(
                       onPressed: () {
-                        if (_msgCtrl.text.trim().isNotEmpty)
+                        if (_msgCtrl.text.trim().isNotEmpty) {
                           setState(() => _sent = true);
+                        }
                       },
                       icon: const Icon(Icons.send_outlined),
                       label: const Text('Send Message'),
@@ -232,9 +233,9 @@ class _ContactButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
+          color: color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.2)),
+          border: Border.all(color: color.withValues(alpha: 0.2)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

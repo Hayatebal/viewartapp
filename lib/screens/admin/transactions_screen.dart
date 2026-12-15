@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../models/transaction_model.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/compact_date_range_picker.dart';
 import '../../widgets/app_drawer.dart';
 
 class TransactionsScreen extends StatefulWidget {
@@ -13,6 +14,21 @@ class TransactionsScreen extends StatefulWidget {
 
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String _search = '';
+  DateTimeRange? _dateRange;
+
+  Future<void> _selectDateRange() async {
+    final today = DateTime.now();
+    final selected = await showCompactDateRangePicker(
+      context: context,
+      title: 'Filter transactions by date',
+      firstDate: DateTime(2000),
+      lastDate: DateTime(today.year, today.month, today.day),
+      initialDateRange: _dateRange,
+    );
+    if (selected != null && mounted) {
+      setState(() => _dateRange = selected);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +40,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       body: StreamBuilder<List<TransactionModel>>(
         stream: FirestoreService.instance.streamAllTransactions(),
         builder: (ctx, snap) {
-          if (snap.connectionState == ConnectionState.waiting)
+          if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
           var txs = snap.data ?? [];
           if (_search.isNotEmpty) {
             txs = txs
@@ -35,6 +52,25 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       t.id.toLowerCase().contains(_search) ||
                       t.itemName.toLowerCase().contains(_search) ||
                       (t.artistName?.toLowerCase().contains(_search) ?? false),
+                )
+                .toList();
+          }
+          if (_dateRange != null) {
+            final start = DateTime(
+              _dateRange!.start.year,
+              _dateRange!.start.month,
+              _dateRange!.start.day,
+            );
+            final exclusiveEnd = DateTime(
+              _dateRange!.end.year,
+              _dateRange!.end.month,
+              _dateRange!.end.day,
+            ).add(const Duration(days: 1));
+            txs = txs
+                .where(
+                  (transaction) =>
+                      !transaction.createdAt.isBefore(start) &&
+                      transaction.createdAt.isBefore(exclusiveEnd),
                 )
                 .toList();
           }
@@ -96,12 +132,53 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
-                  decoration: const InputDecoration(
-                    hintText: 'Search by buyer, item, ID...',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onChanged: (v) => setState(() => _search = v.toLowerCase()),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'Search by buyer, item, ID...',
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                        onChanged: (v) =>
+                            setState(() => _search = v.toLowerCase()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Tooltip(
+                      message: _dateRange == null
+                          ? 'Filter by date'
+                          : 'Change date range: '
+                                '${DateFormat('MMM d, yyyy').format(_dateRange!.start)} – '
+                                '${DateFormat('MMM d, yyyy').format(_dateRange!.end)}',
+                      child: SizedBox(
+                        width: 52,
+                        height: 56,
+                        child: OutlinedButton(
+                          onPressed: _selectDateRange,
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                          child: Icon(
+                            Icons.calendar_month_outlined,
+                            color: _dateRange == null
+                                ? AppColors.textSecondary
+                                : AppColors.purple,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_dateRange != null)
+                      IconButton(
+                        tooltip: 'Clear date filter',
+                        onPressed: () => setState(() => _dateRange = null),
+                        icon: const Icon(Icons.close),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
@@ -127,7 +204,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     : ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: txs.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) => _TxCard(tx: txs[i]),
                       ),
               ),
@@ -173,9 +250,11 @@ class _TxCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _statusColor.withOpacity(0.1),
+                  color: _statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _statusColor.withOpacity(0.3)),
+                  border: Border.all(
+                    color: _statusColor.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Text(
                   tx.status.toUpperCase(),

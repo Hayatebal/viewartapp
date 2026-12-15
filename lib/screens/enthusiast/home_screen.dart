@@ -133,11 +133,12 @@ class HomeScreen extends StatelessWidget {
                 final favoriteArtworkIds = favorites.favoriteArtworkIds;
                 final artworks = (snap.data ?? []).take(6).toList();
                 if (artworks.isEmpty) {
-                  if (snap.connectionState == ConnectionState.waiting)
+                  if (snap.connectionState == ConnectionState.waiting) {
                     return const SizedBox(
                       height: 200,
                       child: Center(child: CircularProgressIndicator()),
                     );
+                  }
                   return const SizedBox(
                     height: 100,
                     child: Center(
@@ -309,9 +310,9 @@ class _CategoryTile extends StatelessWidget {
       width: 78,
       margin: const EdgeInsets.only(right: 10),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.25)),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

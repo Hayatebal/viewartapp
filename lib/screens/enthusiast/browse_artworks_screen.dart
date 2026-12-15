@@ -74,10 +74,11 @@ class _BrowseArtworksScreenState extends State<BrowseArtworksScreen> {
                 category: _category,
               ),
               builder: (ctx, snap) {
-                if (snap.connectionState == ConnectionState.waiting)
+                if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 var list = snap.data ?? [];
-                if (_search.isNotEmpty)
+                if (_search.isNotEmpty) {
                   list = list
                       .where(
                         (a) =>
@@ -85,8 +86,10 @@ class _BrowseArtworksScreenState extends State<BrowseArtworksScreen> {
                             a.artistName.toLowerCase().contains(_search),
                       )
                       .toList();
-                if (_medium != null)
+                }
+                if (_medium != null) {
                   list = list.where((a) => a.medium == _medium).toList();
+                }
                 list = list
                     .where((a) => a.price >= _minPrice && a.price <= _maxPrice)
                     .toList();
@@ -147,30 +150,25 @@ class _BrowseArtworksScreenState extends State<BrowseArtworksScreen> {
                         builder: (_) => ArtworkDetailsScreen(artwork: list[i]),
                       ),
                     ),
-                    onAddToCart: () {
-                      // Immediate UI confirmation for optimistic add-to-cart
-                      if (context.mounted) {
+                    onAddToCart: () async {
+                      try {
+                        await context.read<CartProvider>().addArtwork(list[i]);
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Added artwork to cart'),
                             backgroundColor: AppColors.success,
                           ),
                         );
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to add to cart: $e'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
                       }
-                      // Perform add in background; provider will rollback on failure
-                      context
-                          .read<CartProvider>()
-                          .addArtwork(list[i])
-                          .catchError((e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Failed to add to cart: $e'),
-                                  backgroundColor: AppColors.error,
-                                ),
-                              );
-                            }
-                          });
                     },
                   ),
                 );

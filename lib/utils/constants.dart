@@ -50,7 +50,8 @@ class AppConstants {
   ];
 
   // --- Platform Fee ---
-  static const double platformFeeRate = 0.10;
+  static const double platformFeeRate = 0.05;
+  static const double shippingFeeRate = 0.05;
 
   // --- Art Categories ---
   static const List<String> artCategories = [

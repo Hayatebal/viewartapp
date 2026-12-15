@@ -51,7 +51,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 2,
-        shadowColor: AppColors.purple .withOpacity(0.15),
+        shadowColor: AppColors.purple .withValues(alpha: 0.15),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -63,7 +63,7 @@ class AppTheme {
           backgroundColor: AppColors.purple,
           foregroundColor: Colors.white,
           elevation: 2,
-          shadowColor: AppColors.purple .withOpacity(0.4),
+          shadowColor: AppColors.purple .withValues(alpha: 0.4),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

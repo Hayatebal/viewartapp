@@ -12,6 +12,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/constants.dart';
 import '../../widgets/app_drawer.dart';
 
 class ArtworkDetailsScreen extends StatefulWidget {
@@ -44,23 +45,24 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     if (user == null) return;
     setState(() => _busy = true);
     try {
-      // Immediate UI confirmation for optimistic add-to-cart
-      if (mounted)
+      await context.read<CartProvider>().addArtwork(artwork);
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Added to cart!'),
             backgroundColor: AppColors.success,
           ),
         );
-      await context.read<CartProvider>().addArtwork(artwork);
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -146,7 +148,7 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _payMethod,
+              initialValue: _payMethod,
               decoration: const InputDecoration(labelText: 'Payment Method'),
               items: const [
                 DropdownMenuItem(
@@ -189,7 +191,12 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
     setState(() => _busy = true);
     try {
       final subtotal = auctionWinner ? artwork.currentBid : artwork.price;
-      final shippingFee = 150.0;
+      final shippingFee = double.parse(
+        (subtotal * AppConstants.shippingFeeRate).toStringAsFixed(2),
+      );
+      final platformFee = double.parse(
+        (subtotal * AppConstants.platformFeeRate).toStringAsFixed(2),
+      );
       final order = OrderModel(
         id: '',
         buyerId: user.uid,
@@ -219,8 +226,9 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         paymentMethod: _payMethod,
         status: 'pending',
         subtotal: subtotal,
+        platformFee: platformFee,
         shippingFee: shippingFee,
-        total: subtotal + shippingFee,
+        total: subtotal + platformFee + shippingFee,
         notes: auctionWinner ? 'Auction winner checkout' : null,
         createdAt: DateTime.now(),
       );
@@ -264,13 +272,14 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         Navigator.pushNamed(context, '/purchases');
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -384,13 +393,14 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
         );
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -445,9 +455,9 @@ class _ArtworkDetailsScreenState extends State<ArtworkDetailsScreen> {
                     itemBuilder: (_, i) => CachedNetworkImage(
                       imageUrl: a.imageUrls[i],
                       fit: BoxFit.fill,
-                      placeholder: (_, __) =>
+                      placeholder: (_, _) =>
                           Container(color: AppColors.shimmerBase),
-                      errorWidget: (_, __, ___) => Container(
+                      errorWidget: (_, _, _) => Container(
                         color: AppColors.surface,
                         child: const Icon(
                           Icons.broken_image,

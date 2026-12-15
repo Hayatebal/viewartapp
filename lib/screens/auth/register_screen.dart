@@ -97,7 +97,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.purple.withOpacity(0.2),
+                                  color: AppColors.purple.withValues(alpha: 0.2),
                                   blurRadius: 16,
                                   offset: const Offset(0, 6),
                                 ),
@@ -258,8 +258,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         validator: (v) {
                           if (v == null || v.isEmpty) return 'Required';
-                          if (v != _passCtrl.text)
+                          if (v != _passCtrl.text) {
                             return 'Passwords do not match';
+                          }
                           return null;
                         },
                       ),

@@ -79,8 +79,9 @@ class _MyArtworksScreenState extends State<MyArtworksScreen>
       body: StreamBuilder<List<ArtworkModel>>(
         stream: FirestoreService.instance.streamArtistArtworks(uid),
         builder: (ctx, snap) {
-          if (snap.connectionState == ConnectionState.waiting)
+          if (snap.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
           if (snap.hasError) {
             return Center(
               child: Padding(
@@ -128,7 +129,7 @@ class _MyArtworksScreenState extends State<MyArtworksScreen>
                     color: AppColors.warningLight,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: AppColors.warning.withOpacity(0.35),
+                      color: AppColors.warning.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Column(

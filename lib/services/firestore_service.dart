@@ -187,11 +187,14 @@ class FirestoreService {
   // ═══════════════════════════════════════════════════════════════════════════
   Stream<List<CartItemModel>> streamCart(String userId) => _cart
       .where('userId', isEqualTo: userId)
-      .orderBy('addedAt')
       .snapshots()
-      .map((s) => s.docs.map(CartItemModel.fromFirestore).toList());
+      .map((s) {
+        final items = s.docs.map(CartItemModel.fromFirestore).toList();
+        items.sort((a, b) => a.addedAt.compareTo(b.addedAt));
+        return items;
+      });
 
-  Future<void> addToCart(CartItemModel item) async {
+  Future<CartItemModel> addToCart(CartItemModel item) async {
     if (item.itemType == CartItemType.artwork) {
       final artworkDoc = await _artworks.doc(item.itemId).get();
       if (!artworkDoc.exists) {
@@ -206,17 +209,22 @@ class FirestoreService {
       }
     }
 
-    final existing = await _cart
+    final userCart = await _cart
         .where('userId', isEqualTo: item.userId)
-        .where('itemId', isEqualTo: item.itemId)
         .get();
-    if (existing.docs.isNotEmpty) {
-      final cur = CartItemModel.fromFirestore(existing.docs.first);
-      await existing.docs.first.reference
-          .update({'quantity': cur.quantity + item.quantity});
-    } else {
-      await _cart.add(item.toFirestore());
+    for (final doc in userCart.docs) {
+      if (doc.data()['itemId'] != item.itemId) continue;
+      final current = CartItemModel.fromFirestore(doc);
+      await doc.reference.update({
+        'quantity': current.quantity + item.quantity,
+      });
+      return current.copyWith(
+        quantity: current.quantity + item.quantity,
+      );
     }
+
+    final doc = await _cart.add(item.toFirestore());
+    return item.copyWith(id: doc.id);
   }
 
   Future<void> updateCartQuantity(String cartItemId, int qty) {

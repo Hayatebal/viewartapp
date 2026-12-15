@@ -1,10 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../services/firestore_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/compact_date_range_picker.dart';
 import '../../widgets/app_drawer.dart';
 
-enum _Period { daily, weekly, monthly, yearly }
+enum _Period { daily, weekly, monthly, date }
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -14,6 +16,7 @@ class ReportsScreen extends StatefulWidget {
 
 class _ReportsScreenState extends State<ReportsScreen> {
   _Period _period = _Period.monthly;
+  DateTimeRange? _dateRange;
   bool _loading = false;
   Map<String, dynamic>? _data;
 
@@ -23,8 +26,39 @@ class _ReportsScreenState extends State<ReportsScreen> {
       _Period.daily => now.subtract(const Duration(hours: 24)),
       _Period.weekly => now.subtract(const Duration(days: 7)),
       _Period.monthly => DateTime(now.year, now.month - 1, now.day),
-      _Period.yearly => DateTime(now.year - 1, now.month, now.day),
+      _Period.date => DateTime(
+        _dateRange!.start.year,
+        _dateRange!.start.month,
+        _dateRange!.start.day,
+      ),
     };
+  }
+
+  DateTime get _to {
+    if (_period != _Period.date) return DateTime.now();
+    return DateTime(
+      _dateRange!.end.year,
+      _dateRange!.end.month,
+      _dateRange!.end.day + 1,
+    ).subtract(const Duration(microseconds: 1));
+  }
+
+  Future<void> _selectDateRange() async {
+    final today = DateTime.now();
+    final selected = await showCompactDateRangePicker(
+      context: context,
+      title: 'Filter reports by date',
+      firstDate: DateTime(2000),
+      lastDate: DateTime(today.year, today.month, today.day),
+      initialDateRange: _dateRange,
+    );
+    if (selected == null || !mounted) return;
+
+    setState(() {
+      _period = _Period.date;
+      _dateRange = selected;
+    });
+    _load();
   }
 
   @override
@@ -38,13 +72,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final d = await FirestoreService.instance.getReportsData(
         from: _from,
-        to: DateTime.now(),
+        to: _to,
       );
-      if (mounted)
+      if (mounted) {
         setState(() {
           _data = d;
           _loading = false;
         });
+      }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -70,36 +105,58 @@ class _ReportsScreenState extends State<ReportsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: _Period.values.map((p) {
-                final label = p.name[0].toUpperCase() + p.name.substring(1);
+                final label = p == _Period.date
+                    ? 'Date'
+                    : p.name[0].toUpperCase() + p.name.substring(1);
                 final active = p == _period;
                 return Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      setState(() => _period = p);
-                      _load();
+                      if (p == _Period.date) {
+                        _selectDateRange();
+                      } else {
+                        setState(() => _period = p);
+                        _load();
+                      }
                     },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      decoration: BoxDecoration(
-                        color: active ? AppColors.purple : AppColors.surface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: active ? AppColors.purple : AppColors.border,
+                    child: Tooltip(
+                      message: p == _Period.date
+                          ? _dateRange == null
+                                ? 'Select date range'
+                                : '${DateFormat('MMM d, yyyy').format(_dateRange!.start)} – '
+                                      '${DateFormat('MMM d, yyyy').format(_dateRange!.end)}'
+                          : label,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        decoration: BoxDecoration(
+                          color: active ? AppColors.purple : AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: active ? AppColors.purple : AppColors.border,
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: active
-                              ? Colors.white
-                              : AppColors.textSecondary,
-                          fontWeight: active
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
+                        child: p == _Period.date
+                            ? Icon(
+                                Icons.calendar_month_outlined,
+                                size: 16,
+                                color: active
+                                    ? Colors.white
+                                    : AppColors.textSecondary,
+                              )
+                            : Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: active
+                                      ? Colors.white
+                                      : AppColors.textSecondary,
+                                  fontWeight: active
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -107,6 +164,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
               }).toList(),
             ),
           ),
+          if (_period == _Period.date && _dateRange != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                '${DateFormat('MMM d, yyyy').format(_dateRange!.start)} – '
+                '${DateFormat('MMM d, yyyy').format(_dateRange!.end)}',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -284,8 +353,9 @@ class _ReportsBody extends StatelessWidget {
                           showTitles: true,
                           getTitlesWidget: (v, _) {
                             final idx = v.toInt();
-                            if (idx >= topArtworks.length)
+                            if (idx >= topArtworks.length) {
                               return const SizedBox.shrink();
+                            }
                             final name = topArtworks[idx].key;
                             return Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -334,7 +404,9 @@ class _ReportsBody extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 14,
-                            backgroundColor: AppColors.purple.withOpacity(0.15),
+                            backgroundColor: AppColors.purple.withValues(
+                              alpha: 0.15,
+                            ),
                             child: Text(
                               '${e.key + 1}',
                               style: const TextStyle(
@@ -421,13 +493,6 @@ class _ReportsBody extends StatelessWidget {
       ),
     );
   }
-
-  Widget _Title(BuildContext ctx, String t) => Text(
-    t,
-    style: Theme.of(
-      ctx,
-    ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-  );
 }
 
 class _SectionCard extends StatelessWidget {
@@ -472,9 +537,9 @@ class _SCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [

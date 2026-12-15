@@ -276,30 +276,27 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                                 ArtworkDetailsScreen(artwork: list[i]),
                           ),
                         ),
-                        onAddToCart: () {
-                          if (context.mounted) {
+                        onAddToCart: () async {
+                          try {
+                            await context.read<CartProvider>().addArtwork(
+                              list[i],
+                            );
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Added artwork to cart'),
                                 backgroundColor: AppColors.success,
                               ),
                             );
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to add to cart: $e'),
+                                backgroundColor: AppColors.error,
+                              ),
+                            );
                           }
-                          context
-                              .read<CartProvider>()
-                              .addArtwork(list[i])
-                              .catchError((e) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Failed to add to cart: $e',
-                                      ),
-                                      backgroundColor: AppColors.error,
-                                    ),
-                                  );
-                                }
-                              });
                         },
                       ),
                     ),
@@ -485,14 +482,23 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                   ),
                   onAddToCart: list[i].stockQuantity > 0
                       ? () async {
-                          await context.read<CartProvider>().addMaterial(
-                            list[i],
-                          );
-                          if (ctx.mounted) {
+                          try {
+                            await context.read<CartProvider>().addMaterial(
+                              list[i],
+                            );
+                            if (!ctx.mounted) return;
                             ScaffoldMessenger.of(ctx).showSnackBar(
                               const SnackBar(
                                 content: Text('Added to cart'),
                                 backgroundColor: AppColors.success,
+                              ),
+                            );
+                          } catch (e) {
+                            if (!ctx.mounted) return;
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(
+                                content: Text('Failed to add to cart: $e'),
+                                backgroundColor: AppColors.error,
                               ),
                             );
                           }

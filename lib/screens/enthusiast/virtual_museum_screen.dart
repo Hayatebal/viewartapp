@@ -61,7 +61,7 @@ class _VirtualMuseumScreenState extends State<VirtualMuseumScreen> {
                 Text(
                   'Curated collections by Filipino artists',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.55),
+                    color: Colors.white.withValues(alpha: 0.55),
                     fontSize: 13,
                   ),
                 ),
@@ -83,12 +83,12 @@ class _VirtualMuseumScreenState extends State<VirtualMuseumScreen> {
                           decoration: BoxDecoration(
                             color: active
                                 ? AppColors.khaki
-                                : Colors.white.withOpacity(0.08),
+                                : Colors.white.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: active
                                   ? AppColors.khaki
-                                  : Colors.white.withOpacity(0.15),
+                                  : Colors.white.withValues(alpha: 0.15),
                             ),
                           ),
                           child: Text(
@@ -133,13 +133,13 @@ class _VirtualMuseumScreenState extends State<VirtualMuseumScreen> {
                         Icon(
                           Icons.museum_outlined,
                           size: 64,
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           'No artworks in this collection',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.4),
+                            color: Colors.white.withValues(alpha: 0.4),
                           ),
                         ),
                       ],
@@ -187,8 +187,8 @@ class _MuseumCard extends StatelessWidget {
                   ? artwork.imageUrls.first
                   : '',
               fit: BoxFit.fill,
-              placeholder: (_, __) => Container(color: const Color(0xFF2D1F4A)),
-              errorWidget: (_, __, ___) => Container(
+              placeholder: (_, _) => Container(color: const Color(0xFF2D1F4A)),
+              errorWidget: (_, _, _) => Container(
                 color: const Color(0xFF2D1F4A),
                 child: const Icon(
                   Icons.image_outlined,
@@ -205,7 +205,7 @@ class _MuseumCard extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withOpacity(0.8)],
+                  colors: [Colors.transparent, Colors.black.withValues(alpha: 0.8)],
                   stops: const [0.5, 1.0],
                 ),
               ),
@@ -256,7 +256,7 @@ class _MuseumCard extends StatelessWidget {
                 Text(
                   artwork.artistName,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                   ),
                   maxLines: 1,

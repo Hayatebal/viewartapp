@@ -77,10 +77,11 @@ class _ArtistArtMaterialsScreenState extends State<ArtistArtMaterialsScreen> {
                 category: _category,
               ),
               builder: (ctx, snap) {
-                if (snap.connectionState == ConnectionState.waiting)
+                if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
+                }
                 var list = snap.data ?? [];
-                if (_search.isNotEmpty)
+                if (_search.isNotEmpty) {
                   list = list
                       .where(
                         (m) =>
@@ -88,13 +89,15 @@ class _ArtistArtMaterialsScreenState extends State<ArtistArtMaterialsScreen> {
                             m.brand.toLowerCase().contains(_search),
                       )
                       .toList();
-                if (list.isEmpty)
+                }
+                if (list.isEmpty) {
                   return const Center(
                     child: Text(
                       'No materials found',
                       style: TextStyle(color: AppColors.textSecondary),
                     ),
                   );
+                }
                 return GridView.builder(
                   padding: const EdgeInsets.all(16),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -114,13 +117,23 @@ class _ArtistArtMaterialsScreenState extends State<ArtistArtMaterialsScreen> {
                       ),
                     ),
                     onAddToCart: () async {
-                      await context.read<CartProvider>().addMaterial(list[i]);
-
-                      if (ctx.mounted) {
+                      try {
+                        await context.read<CartProvider>().addMaterial(
+                          list[i],
+                        );
+                        if (!ctx.mounted) return;
                         ScaffoldMessenger.of(ctx).showSnackBar(
                           const SnackBar(
                             content: Text('Added to Cart'),
                             backgroundColor: AppColors.success,
+                          ),
+                        );
+                      } catch (e) {
+                        if (!ctx.mounted) return;
+                        ScaffoldMessenger.of(ctx).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to add to cart: $e'),
+                            backgroundColor: AppColors.error,
                           ),
                         );
                       }

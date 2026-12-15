@@ -55,6 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       imageQuality: 85,
     );
     if (picked == null) return;
+    if (!mounted) return;
     final file = File(picked.path);
     setState(() {
       _pickedImage = file;
@@ -66,22 +67,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         file,
         user.uid,
       );
+      if (!mounted) return;
       await context.read<AuthProvider>().updateProfile({'photoUrl': url});
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Profile photo updated!'),
             backgroundColor: AppColors.success,
           ),
         );
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Upload failed: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
     }
@@ -143,6 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         'fullName': _name.text.trim(),
         'phone': _phone.text.trim(),
         'address': _address.text.trim(),
+        'bio': _bio.text.trim(),
       };
       final user = context.read<AuthProvider>().userModel!;
       if (user.role == 'artist') {
@@ -160,13 +165,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
       }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error: $e'),
             backgroundColor: AppColors.error,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -210,8 +216,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthProvider>().userModel;
-    if (user == null)
+    if (user == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(
         leading: const BackToLandingLeading(),
@@ -282,7 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ? Image.network(
                                 user.photoUrl!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) =>
+                                errorBuilder: (_, _, _) =>
                                     _InitialAvatar(user),
                               )
                             : _InitialAvatar(user),
@@ -462,7 +469,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _InfoRow(
                       Icons.badge_outlined,
                       'User ID',
-                      user.uid.substring(0, 12) + '...',
+                      '${user.uid.substring(0, 12)}...',
                     ),
                     const Divider(height: 14),
                     _InfoRow(
